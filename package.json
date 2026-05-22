@@ -2,10 +2,6 @@
   "name": "mb-arquitetura",
   "version": "1.0.0",
   "description": "Site institucional estático para a MB Arquitetura, escritório especializado em projetos de edificações multifamiliares. Site de posicionamento e portfólio, com objetivo de converter visitantes em leads via formulário de contato ou WhatsApp.",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs"
-  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
