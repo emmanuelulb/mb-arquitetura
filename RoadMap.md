@@ -100,25 +100,25 @@ Cada etapa contém:
 
 ---
 
-## Fase 3 — Layout Global + Infraestrutura de QA
+## ✅ Fase 3 — Layout Global + Infraestrutura de QA — *Concluída em 2026-05-22*
 
 **Objetivo:** Header fixo, Footer, 404, BaseLayout aplicado em todas as rotas + Lighthouse CI e Playwright smoke test rodando.
 
 **Tarefas (Layout):**
-- [ ] Implementar `<Header />` com logo + nav + CTA "Solicitar Orçamento" + menu mobile (hamburger drawer)
-- [ ] Estado scrolled (background opaco após 80px)
-- [ ] Implementar `<Footer />` com logo, nav, contato (WhatsApp + e-mail), copyright
-- [ ] Implementar `BaseLayout.astro` (head completo, slots, Plausible snippet condicional)
-- [ ] Implementar `src/pages/404.astro`
-- [ ] Skip-link de acessibilidade no início do `<body>`
+- [x] `<Header />` com logo + nav + CTA "Solicitar Orçamento" + hamburger drawer mobile
+- [x] Estado scrolled (background opaco após 80px via IntersectionObserver + scroll event)
+- [x] `<Footer />` com logo, nav, WhatsApp, e-mail, copyright e localização
+- [x] `BaseLayout.astro` atualizado com Header + Footer + skip-link
+- [x] `src/pages/404.astro` com CTAs para Home e Portfólio
+- [x] Skip-link de acessibilidade no início do `<body>` *(feito na Fase 2)*
 
 **Tarefas (CI/QA):**
-- [ ] Configurar `.github/workflows/ci.yml` com job de build + `astro check`
-- [ ] Adicionar Lighthouse CI Action (`treosh/lighthouse-ci-action`)
-- [ ] Criar `.lighthouserc.json` com thresholds (Perf ≥ 95, A11y ≥ 95, SEO ≥ 95, Best Practices ≥ 90)
-- [ ] Instalar Playwright: `npm i -D @playwright/test`
-- [ ] Criar `playwright.config.ts`
-- [ ] Configurar branch protection em `main` (PR obrigatório, status checks obrigatórios)
+- [x] `.github/workflows/ci.yml` com jobs: build+check, Lighthouse CI, Playwright
+- [x] Lighthouse CI com `@lhci/cli` via `lhci autorun`
+- [x] `.lighthouserc.json` com thresholds (Perf ≥ 95, A11y ≥ 95, SEO ≥ 95, Best Practices ≥ 90)
+- [x] Playwright instalado (`@playwright/test`) e `playwright.config.ts` criado
+- [x] `src/data/site.ts` com constantes globais (email, WhatsApp, nav, cidade)
+- [ ] Configurar branch protection em `main` *(pendente — configurar em GitHub → Settings → Branches)*
 
 **Complexidade:** Média-Alta — drawer mobile + estado scroll + CI setup em uma fase. CI sobe a complexidade.
 **Modelo recomendado:** **Sonnet 4.6** para Layout. **Opus 4.7** para o setup de CI/CD se houver dificuldade configurando Lighthouse CI contra preview deploys da Vercel.
@@ -300,7 +300,7 @@ Cada etapa contém:
 | 0 | Pré-desenvolvimento (conteúdo) | N/A | Haiku/Sonnet (apoio) | Sim | 🔄 Em andamento |
 | 1 | Setup do projeto Astro | Baixa | **Haiku 4.5** | Não | ✅ Concluída |
 | 2 | Design System base | Média | **Sonnet 4.6** | Sim | ✅ Concluída |
-| 3 | Layout global + CI/QA | Média-Alta | **Sonnet 4.6** (CI com **Opus** se travar) | Sim | ⬜ Pendente |
+| 3 | Layout global + CI/QA | Média-Alta | **Sonnet 4.6** (CI com **Opus** se travar) | Sim | ✅ Concluída |
 | 4 | Página Home | Média | **Sonnet 4.6** (+ Opus revisão) | Não | ⬜ Pendente |
 | 5 | Portfólio + Content Collections | Alta | **Sonnet 4.6** (Galeria com **Opus 4.7**) | Não | ⬜ Pendente |
 | 6 | Contato + form + smoke test | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
