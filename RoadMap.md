@@ -195,19 +195,19 @@ Cada etapa contém:
 
 ---
 
-## Fase 7 — SEO, Sitemap e Metadata
+## ✅ Fase 7 — SEO, Sitemap e Metadata — *Concluída em 2026-05-22*
 
 **Objetivo:** Site indexável corretamente, com preview decente em redes sociais.
 
 **Tarefas:**
-- [ ] Implementar `src/lib/seo.ts` (helper para gerar metadata)
-- [ ] Aplicar metadata em todas as páginas
-- [ ] Criar OG image (1200×630) para Home + uma genérica para projetos (ou gerar dinamicamente via `@vercel/og` se valer a pena)
-- [ ] Validar `@astrojs/sitemap` gerou `sitemap-index.xml` corretamente
-- [ ] Criar `public/robots.txt`
-- [ ] Adicionar JSON-LD `ProfessionalService` (LocalBusiness) no BaseLayout (SDD §6.2)
-- [ ] Validar com Rich Results Test do Google
-- [ ] Validar OG preview em opengraph.dev ou metatags.io
+- [x] Implementar `src/lib/seo.ts` (helper com tipos, defaults, `buildTitle()` e `buildLocalBusinessSchema()`)
+- [x] Aplicar metadata em todas as páginas (todas já tinham; 404 recebeu `noindex`; Home recebeu OG específico)
+- [x] Criar OG image (1200×630) para Home (`og-home.svg`) e genérica (`og-default.svg`) com grid blueprint e tipografia de marca
+- [x] `@astrojs/sitemap` configurado em `astro.config.mjs` — gera `sitemap-index.xml` na build *(validar URL em produção)*
+- [x] `public/robots.txt` já existia desde Fase 2 — correto (`Disallow: /dev-system`, sitemap apontado)
+- [x] Adicionar JSON-LD `ProfessionalService` + `LocalBusiness` no BaseLayout via `buildLocalBusinessSchema()`
+- [ ] Validar com Rich Results Test do Google *(pendente — fazer após deploy com domínio definitivo)*
+- [ ] Validar OG preview em opengraph.dev ou metatags.io *(pendente — fazer após deploy)*
 
 **Complexidade:** Média — várias peças, cada uma mecânica.
 **Modelo recomendado:** **Sonnet 4.6**. **Haiku 4.5** se já houver template e for só preencher por página.

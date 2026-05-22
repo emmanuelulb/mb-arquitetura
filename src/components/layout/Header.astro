@@ -48,8 +48,8 @@ const pathname = Astro.url.pathname;
     </div>
   </Container>
 
-  <!-- Mobile drawer -->
-  <div class="header__drawer" id="mobile-drawer" aria-hidden="true" role="dialog" aria-label="Menu de navegação">
+  <!-- Mobile drawer — usa `inert` em vez de aria-hidden="true" para evitar aria-hidden-focus -->
+  <div class="header__drawer" id="mobile-drawer" inert role="dialog" aria-modal="true" aria-label="Menu de navegação">
     <nav aria-label="Navegação mobile">
       <ul class="header__drawer-links" role="list">
         {nav.map(({ label, href }) => (
@@ -93,9 +93,12 @@ const pathname = Astro.url.pathname;
     btn.setAttribute('aria-expanded', 'true');
     btn.setAttribute('aria-label', 'Fechar menu');
     btn.classList.add('header__hamburger--open');
-    drawer.setAttribute('aria-hidden', 'false');
+    drawer.removeAttribute('inert');
     drawer.classList.add('header__drawer--open');
     document.body.style.overflow = 'hidden';
+    // Move foco para o primeiro link ao abrir
+    const firstLink = drawer.querySelector<HTMLElement>('a, button');
+    firstLink?.focus();
   }
 
   function closeDrawer() {
@@ -103,9 +106,11 @@ const pathname = Astro.url.pathname;
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-label', 'Abrir menu');
     btn.classList.remove('header__hamburger--open');
-    drawer.setAttribute('aria-hidden', 'true');
+    drawer.setAttribute('inert', '');
     drawer.classList.remove('header__drawer--open');
     document.body.style.overflow = '';
+    // Devolve foco ao botão hamburger ao fechar
+    btn.focus();
   }
 
   btn?.addEventListener('click', () => {
