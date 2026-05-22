@@ -1,0 +1,310 @@
+---
+import { nav } from '../../data/site';
+import Logo from '../ui/Logo.astro';
+import Button from '../ui/Button.astro';
+import Container from '../ui/Container.astro';
+
+const pathname = Astro.url.pathname;
+---
+
+<header class="header" id="site-header">
+  <Container>
+    <div class="header__inner">
+      <a href="/" class="header__logo-link" aria-label="MB Arquitetura — página inicial">
+        <Logo variant="full" />
+      </a>
+
+      <nav class="header__nav" aria-label="Navegação principal">
+        <ul class="header__links" role="list">
+          {nav.map(({ label, href }) => (
+            <li>
+              <a
+                href={href}
+                class:list={['header__link', { 'header__link--active': pathname === href }]}
+                aria-current={pathname === href ? 'page' : undefined}
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <Button href="/contato" variant="primary" class="header__cta">
+        Solicitar Orçamento
+      </Button>
+
+      <button
+        class="header__hamburger"
+        id="hamburger-btn"
+        aria-label="Abrir menu"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+      >
+        <span class="header__bar"></span>
+        <span class="header__bar"></span>
+        <span class="header__bar"></span>
+      </button>
+    </div>
+  </Container>
+
+  <!-- Mobile drawer -->
+  <div class="header__drawer" id="mobile-drawer" aria-hidden="true" role="dialog" aria-label="Menu de navegação">
+    <nav aria-label="Navegação mobile">
+      <ul class="header__drawer-links" role="list">
+        {nav.map(({ label, href }) => (
+          <li>
+            <a
+              href={href}
+              class:list={['header__drawer-link', { 'header__drawer-link--active': pathname === href }]}
+              aria-current={pathname === href ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <Button href="/contato" variant="primary" class="header__drawer-cta">
+        Solicitar Orçamento
+      </Button>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Scroll state
+  const header = document.getElementById('site-header');
+  const SCROLL_THRESHOLD = 80;
+
+  function updateScrollState() {
+    if (!header) return;
+    header.classList.toggle('header--scrolled', window.scrollY > SCROLL_THRESHOLD);
+  }
+
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  updateScrollState();
+
+  // Mobile drawer
+  const btn = document.getElementById('hamburger-btn');
+  const drawer = document.getElementById('mobile-drawer');
+
+  function openDrawer() {
+    if (!btn || !drawer) return;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-label', 'Fechar menu');
+    btn.classList.add('header__hamburger--open');
+    drawer.setAttribute('aria-hidden', 'false');
+    drawer.classList.add('header__drawer--open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    if (!btn || !drawer) return;
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-label', 'Abrir menu');
+    btn.classList.remove('header__hamburger--open');
+    drawer.setAttribute('aria-hidden', 'true');
+    drawer.classList.remove('header__drawer--open');
+    document.body.style.overflow = '';
+  }
+
+  btn?.addEventListener('click', () => {
+    const isOpen = btn.getAttribute('aria-expanded') === 'true';
+    isOpen ? closeDrawer() : openDrawer();
+  });
+
+  // Fecha com Esc
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeDrawer();
+  });
+
+  // Fecha ao clicar em link do drawer
+  drawer?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', closeDrawer);
+  });
+</script>
+
+<style>
+  .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    transition: background-color var(--duration-base) var(--ease-out),
+                box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .header--scrolled {
+    background-color: var(--color-surface);
+    box-shadow: 0 1px 0 var(--color-border);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    height: 72px;
+  }
+
+  .header__logo-link {
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  /* Desktop nav */
+  .header__nav {
+    flex: 1;
+  }
+
+  .header__links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .header__link {
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--color-text);
+    text-decoration: none;
+    position: relative;
+    padding-block: var(--space-1);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .header__link::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--color-primary);
+    transform: scaleX(0);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .header__link:hover,
+  .header__link--active {
+    color: var(--color-primary);
+  }
+
+  .header__link--active::after,
+  .header__link:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* Hamburger */
+  .header__hamburger {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 40px;
+    height: 40px;
+    padding: var(--space-2);
+    background: none;
+    border: none;
+    cursor: pointer;
+    margin-left: auto;
+    border-radius: var(--radius-sm);
+  }
+
+  .header__bar {
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: var(--color-text);
+    border-radius: 2px;
+    transition: transform var(--duration-base) var(--ease-out),
+                opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .header__hamburger--open .header__bar:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .header__hamburger--open .header__bar:nth-child(2) {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  .header__hamburger--open .header__bar:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  /* Mobile drawer */
+  .header__drawer {
+    position: fixed;
+    top: 72px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--color-surface);
+    padding: var(--space-8) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform var(--duration-base) var(--ease-out);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .header__drawer--open {
+    transform: translateX(0);
+  }
+
+  .header__drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin-bottom: var(--space-8);
+  }
+
+  .header__drawer-link {
+    display: block;
+    font-size: var(--fs-xl);
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration: none;
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .header__drawer-link:hover,
+  .header__drawer-link--active {
+    color: var(--color-primary);
+  }
+
+  .header__drawer-cta {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Responsive */
+  @media (max-width: 767px) {
+    .header__nav,
+    .header__cta {
+      display: none;
+    }
+
+    .header__hamburger {
+      display: flex;
+    }
+
+    .header--scrolled {
+      background-color: var(--color-surface);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .header__hamburger,
+    .header__drawer {
+      display: none;
+    }
+
+    .header {
+      background-color: transparent;
+    }
+  }
+</style>
