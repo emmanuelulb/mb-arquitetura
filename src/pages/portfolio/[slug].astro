@@ -1,0 +1,344 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Container from '../../components/ui/Container.astro';
+import Button from '../../components/ui/Button.astro';
+import ProjectGallery from '../../components/portfolio/ProjectGallery.astro';
+import ProjectFichaTecnica from '../../components/portfolio/ProjectFichaTecnica.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { nome, localizacao, areaTotalM2, tipo, status, capa, capaAlt, galeria, unidades, ano } = project.data;
+
+const { Content } = await render(project);
+
+const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
+---
+
+<BaseLayout
+  title={`${nome} — MB Arquitetura`}
+  description={`${nome} em ${localizacao}. Edificação multifamiliar residencial com ${areaTotalM2.toLocaleString('pt-BR')} m². ${statusLabel}.`}
+  ogImage={capa}
+>
+  <main id="main-content">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Navegação estrutural">
+      <Container>
+        <ol class="breadcrumb__list" role="list">
+          <li><a href="/" class="breadcrumb__link">Início</a></li>
+          <li aria-hidden="true" class="breadcrumb__sep">›</li>
+          <li><a href="/portfolio" class="breadcrumb__link">Portfólio</a></li>
+          <li aria-hidden="true" class="breadcrumb__sep">›</li>
+          <li aria-current="page" class="breadcrumb__current">{nome}</li>
+        </ol>
+      </Container>
+    </nav>
+
+    <!-- Hero do projeto -->
+    <div class="projeto-hero">
+      <Container>
+        <div class="projeto-hero__inner">
+          <div class="projeto-hero__meta">
+            <span class={`projeto-hero__status projeto-hero__status--${status}`}>
+              {statusLabel}
+            </span>
+            <span class="projeto-hero__local">{localizacao}</span>
+          </div>
+          <h1 class="projeto-hero__titulo">{nome}</h1>
+        </div>
+      </Container>
+
+      <div class="projeto-hero__capa">
+        <img
+          src={capa}
+          alt={capaAlt}
+          class="projeto-hero__img"
+          width="1400"
+          height="700"
+          loading="eager"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <section class="projeto-body">
+      <Container>
+        <div class="projeto-body__layout">
+          <!-- Coluna principal -->
+          <div class="projeto-body__main">
+            {galeria.length > 0 && (
+              <div class="projeto-section">
+                <h2 class="projeto-section__titulo">Galeria</h2>
+                <ProjectGallery galeria={galeria} nome={nome} />
+              </div>
+            )}
+
+            <div class="projeto-section">
+              <h2 class="projeto-section__titulo">Sobre o projeto</h2>
+              <div class="projeto-texto">
+                <Content />
+              </div>
+            </div>
+          </div>
+
+          <!-- Sidebar -->
+          <aside class="projeto-body__sidebar">
+            <ProjectFichaTecnica
+              nome={nome}
+              localizacao={localizacao}
+              areaTotalM2={areaTotalM2}
+              tipo={tipo}
+              status={status}
+              unidades={unidades}
+              ano={ano}
+            />
+          </aside>
+        </div>
+      </Container>
+    </section>
+
+    <!-- CTA final -->
+    <section class="projeto-cta" aria-labelledby="projeto-cta-titulo">
+      <Container>
+        <div class="projeto-cta__inner">
+          <div class="projeto-cta__texto">
+            <p class="projeto-cta__eyebrow">Gostou do que viu?</p>
+            <h2 class="projeto-cta__titulo" id="projeto-cta-titulo">
+              Vamos conversar sobre o seu projeto.
+            </h2>
+          </div>
+          <div class="projeto-cta__actions">
+            <Button href="/contato" variant="primary">Solicitar Orçamento</Button>
+            <Button href="/portfolio" variant="ghost">← Ver todos os projetos</Button>
+          </div>
+        </div>
+      </Container>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  /* Breadcrumb */
+  .breadcrumb {
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .breadcrumb__list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    flex-wrap: wrap;
+    font-size: var(--fs-sm);
+  }
+
+  .breadcrumb__link {
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+
+  .breadcrumb__link:hover { color: var(--color-primary); }
+  .breadcrumb__link:focus-visible { outline: 2px solid var(--color-primary); border-radius: 2px; }
+
+  .breadcrumb__sep { color: var(--color-border); }
+
+  .breadcrumb__current {
+    color: var(--color-text);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 30ch;
+  }
+
+  /* Hero */
+  .projeto-hero {
+    padding-top: var(--space-10);
+  }
+
+  .projeto-hero__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-bottom: var(--space-8);
+  }
+
+  .projeto-hero__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+  }
+
+  .projeto-hero__status {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: var(--space-1) var(--space-3);
+    border-radius: 999px;
+  }
+
+  .projeto-hero__status--concluido {
+    background: color-mix(in srgb, var(--color-text) 10%, transparent);
+    color: var(--color-text-muted);
+  }
+
+  .projeto-hero__status--em-andamento {
+    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+    color: var(--color-primary);
+  }
+
+  .projeto-hero__local {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+
+  .projeto-hero__titulo {
+    font-family: var(--font-display);
+    font-size: clamp(var(--fs-3xl), 5vw, var(--fs-4xl));
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.1;
+  }
+
+  .projeto-hero__capa {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+    background: var(--color-surface-alt);
+  }
+
+  .projeto-hero__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Body */
+  .projeto-body {
+    padding-block: var(--space-16);
+  }
+
+  .projeto-body__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  @media (min-width: 1024px) {
+    .projeto-body__layout {
+      grid-template-columns: 1fr 320px;
+    }
+  }
+
+  .projeto-body__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+
+  .projeto-section__titulo {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-6);
+  }
+
+  .projeto-texto {
+    font-size: var(--fs-base);
+    color: var(--color-text-muted);
+    line-height: 1.8;
+    max-width: 70ch;
+  }
+
+  .projeto-texto :global(p + p) {
+    margin-top: var(--space-4);
+  }
+
+  /* Sidebar sticky no desktop */
+  @media (min-width: 1024px) {
+    .projeto-body__sidebar {
+      position: sticky;
+      top: calc(80px + var(--space-6));
+    }
+  }
+
+  /* CTA final */
+  .projeto-cta {
+    background: var(--color-primary);
+    padding-block: var(--space-16);
+  }
+
+  .projeto-cta__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 768px) {
+    .projeto-cta__inner {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+
+  .projeto-cta__eyebrow {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    margin-bottom: var(--space-2);
+  }
+
+  .projeto-cta__titulo {
+    font-family: var(--font-display);
+    font-size: clamp(var(--fs-xl), 3vw, var(--fs-2xl));
+    font-weight: 700;
+    color: var(--color-surface);
+    line-height: 1.2;
+  }
+
+  .projeto-cta__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .projeto-cta :global(.btn--primary) {
+    background-color: var(--color-surface);
+    color: var(--color-primary);
+    border-color: var(--color-surface);
+  }
+
+  .projeto-cta :global(.btn--primary:hover) {
+    background-color: rgba(255,255,255,0.9);
+    border-color: rgba(255,255,255,0.9);
+  }
+
+  .projeto-cta :global(.btn--ghost) {
+    color: rgba(255,255,255,0.75);
+    border-color: rgba(255,255,255,0.3);
+  }
+
+  .projeto-cta :global(.btn--ghost:hover) {
+    color: #fff;
+    border-color: rgba(255,255,255,0.6);
+  }
+</style>

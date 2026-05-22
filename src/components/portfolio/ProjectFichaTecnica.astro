@@ -1,0 +1,92 @@
+---
+interface Props {
+  nome: string;
+  localizacao: string;
+  areaTotalM2: number;
+  tipo: string;
+  status: 'concluido' | 'em-andamento';
+  unidades?: number;
+  ano?: number;
+}
+
+const { nome, localizacao, areaTotalM2, tipo, status, unidades, ano } = Astro.props;
+
+const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
+const areaFormatted = areaTotalM2.toLocaleString('pt-BR') + ' m²';
+
+const itens = [
+  { label: 'Tipo', value: tipo },
+  { label: 'Localização', value: localizacao },
+  { label: 'Área total', value: areaFormatted },
+  { label: 'Status', value: statusLabel },
+  ...(unidades ? [{ label: 'Unidades', value: String(unidades) }] : []),
+  ...(ano ? [{ label: 'Ano', value: String(ano) }] : []),
+];
+---
+
+<aside class="ficha" aria-label={`Ficha técnica — ${nome}`}>
+  <h2 class="ficha__titulo">Ficha técnica</h2>
+  <dl class="ficha__grid">
+    {itens.map(({ label, value }) => (
+      <div class="ficha__item">
+        <dt class="ficha__label">{label}</dt>
+        <dd class="ficha__value">{value}</dd>
+      </div>
+    ))}
+  </dl>
+</aside>
+
+<style>
+  .ficha {
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-8);
+  }
+
+  .ficha__titulo {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--color-text);
+    margin-bottom: var(--space-6);
+  }
+
+  .ficha__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  @media (min-width: 480px) {
+    .ficha__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ficha__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .ficha__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .ficha__label {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .ficha__value {
+    font-size: var(--fs-base);
+    font-weight: 500;
+    color: var(--color-text);
+  }
+</style>

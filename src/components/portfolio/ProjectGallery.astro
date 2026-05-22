@@ -1,0 +1,334 @@
+---
+interface GaleriaItem {
+  src: string;
+  alt: string;
+}
+
+interface Props {
+  galeria: GaleriaItem[];
+  nome: string;
+}
+
+const { galeria, nome } = Astro.props;
+---
+
+<div class="gallery" id="project-gallery" aria-label={`Galeria de imagens — ${nome}`}>
+  <!-- Thumbnails -->
+  <div class="gallery__thumbs" role="list" aria-label="Miniaturas da galeria">
+    {galeria.map((img, index) => (
+      <button
+        class="gallery__thumb"
+        role="listitem"
+        data-index={index}
+        aria-label={`Ver imagem ${index + 1}: ${img.alt}`}
+        aria-pressed="false"
+        type="button"
+      >
+        <img
+          src={img.src}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          width="200"
+          height="150"
+        />
+      </button>
+    ))}
+  </div>
+
+  <!-- Lightbox overlay -->
+  <div
+    class="gallery__lightbox"
+    id="gallery-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label={`Galeria ampliada — ${nome}`}
+    aria-hidden="true"
+    tabindex="-1"
+  >
+    <div class="gallery__lightbox-inner">
+      <button class="gallery__close" id="gallery-close" aria-label="Fechar galeria" type="button">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+
+      <button class="gallery__nav gallery__nav--prev" id="gallery-prev" aria-label="Imagem anterior" type="button">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+
+      <figure class="gallery__figure">
+        <img class="gallery__main-img" id="gallery-main-img" src="" alt="" width="1200" height="900" />
+        <figcaption class="gallery__caption" id="gallery-caption"></figcaption>
+      </figure>
+
+      <button class="gallery__nav gallery__nav--next" id="gallery-next" aria-label="Próxima imagem" type="button">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 18 15 12 9 6"/>
+        </svg>
+      </button>
+
+      <p class="gallery__counter" id="gallery-counter" aria-live="polite" aria-atomic="true"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const galeria = document.querySelectorAll<HTMLButtonElement>('.gallery__thumb');
+  const lightbox = document.getElementById('gallery-lightbox')!;
+  const mainImg = document.getElementById('gallery-main-img') as HTMLImageElement;
+  const caption = document.getElementById('gallery-caption')!;
+  const counter = document.getElementById('gallery-counter')!;
+  const btnClose = document.getElementById('gallery-close') as HTMLButtonElement;
+  const btnPrev = document.getElementById('gallery-prev') as HTMLButtonElement;
+  const btnNext = document.getElementById('gallery-next') as HTMLButtonElement;
+
+  const images = Array.from(galeria).map((btn) => ({
+    src: btn.querySelector('img')!.src,
+    alt: btn.getAttribute('aria-label')!.replace(/^Ver imagem \d+: /, ''),
+  }));
+
+  let current = 0;
+  let lastFocused: HTMLElement | null = null;
+
+  const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+  function open(index: number) {
+    current = index;
+    lastFocused = document.activeElement as HTMLElement;
+    update();
+    lightbox.setAttribute('aria-hidden', 'false');
+    lightbox.removeAttribute('aria-hidden');
+    document.body.style.overflow = 'hidden';
+    btnClose.focus();
+  }
+
+  function close() {
+    lightbox.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    galeria[current]?.focus();
+    lastFocused?.focus();
+  }
+
+  function update() {
+    const img = images[current];
+    mainImg.src = img.src;
+    mainImg.alt = img.alt;
+    caption.textContent = img.alt;
+    counter.textContent = `${current + 1} / ${images.length}`;
+
+    galeria.forEach((btn, i) => {
+      btn.setAttribute('aria-pressed', String(i === current));
+    });
+
+    btnPrev.disabled = current === 0;
+    btnNext.disabled = current === images.length - 1;
+  }
+
+  function trapFocus(e: KeyboardEvent) {
+    if (lightbox.getAttribute('aria-hidden') === 'true') return;
+    const focusable = Array.from(lightbox.querySelectorAll<HTMLElement>(FOCUSABLE));
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    if (e.key === 'Tab') {
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  }
+
+  galeria.forEach((btn, i) => {
+    btn.addEventListener('click', () => open(i));
+  });
+
+  btnClose.addEventListener('click', close);
+  btnPrev.addEventListener('click', () => { if (current > 0) { current--; update(); } });
+  btnNext.addEventListener('click', () => { if (current < images.length - 1) { current++; update(); } });
+
+  lightbox.addEventListener('click', (e) => {
+    if (e.target === lightbox) close();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const isOpen = lightbox.getAttribute('aria-hidden') !== 'true';
+    if (!isOpen) return;
+
+    if (e.key === 'Escape') { close(); return; }
+    if (e.key === 'ArrowLeft' && current > 0) { current--; update(); return; }
+    if (e.key === 'ArrowRight' && current < images.length - 1) { current++; update(); return; }
+
+    trapFocus(e);
+  });
+
+  // Mark first thumb active initially
+  galeria[0]?.setAttribute('aria-pressed', 'false');
+</script>
+
+<style>
+  .gallery__thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--space-3);
+  }
+
+  .gallery__thumb {
+    display: block;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--color-surface-alt);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                transform var(--duration-fast) var(--ease-out);
+    aspect-ratio: 4 / 3;
+  }
+
+  .gallery__thumb:hover,
+  .gallery__thumb[aria-pressed="true"] {
+    border-color: var(--color-primary);
+  }
+
+  .gallery__thumb:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .gallery__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__thumb { transition: none; }
+  }
+
+  /* Lightbox */
+  .gallery__lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(0,0,0,0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .gallery__lightbox:not([aria-hidden="true"]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery__lightbox { transition: none; }
+  }
+
+  .gallery__lightbox-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-16) var(--space-6) var(--space-12);
+  }
+
+  .gallery__close {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+
+  .gallery__close:hover { background: rgba(255,255,255,0.2); }
+  .gallery__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .gallery__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out);
+    z-index: 1;
+  }
+
+  .gallery__nav--prev { left: var(--space-4); }
+  .gallery__nav--next { right: var(--space-4); }
+
+  .gallery__nav:hover { background: rgba(255,255,255,0.2); }
+  .gallery__nav:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .gallery__nav:disabled { opacity: 0.3; cursor: default; }
+
+  @media (min-width: 768px) {
+    .gallery__nav--prev { left: var(--space-8); }
+    .gallery__nav--next { right: var(--space-8); }
+  }
+
+  .gallery__figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: min(900px, 90vw);
+    width: 100%;
+  }
+
+  .gallery__main-img {
+    width: 100%;
+    max-height: 70vh;
+    object-fit: contain;
+    border-radius: var(--radius-md);
+  }
+
+  .gallery__caption {
+    font-size: var(--fs-sm);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    max-width: 60ch;
+    line-height: 1.5;
+  }
+
+  .gallery__counter {
+    position: absolute;
+    bottom: var(--space-4);
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: var(--fs-xs);
+    color: rgba(255,255,255,0.5);
+    font-feature-settings: 'tnum';
+  }
+</style>

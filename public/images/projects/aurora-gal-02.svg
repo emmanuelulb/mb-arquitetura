@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <rect width="800" height="600" fill="#234E78"/>
+  <rect x="0" y="0" width="800" height="600" fill="url(#g)" opacity="0.3"/>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+  <rect x="60" y="220" width="680" height="2" fill="#BDD5EA" opacity="0.4"/>
+  <text x="400" y="270" font-family="Georgia, serif" font-size="36" font-weight="bold" fill="#BDD5EA" text-anchor="middle" opacity="0.9">Aurora · Entrada</text>
+  <text x="400" y="320" font-family="Arial, sans-serif" font-size="16" fill="#BDD5EA" text-anchor="middle" opacity="0.5">Imagem provisória · MB Arquitetura</text>
+</svg>

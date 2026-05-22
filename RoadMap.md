@@ -145,24 +145,25 @@ Cada etapa contém:
 
 ---
 
-## Fase 5 — Portfólio (Listagem + Páginas Dinâmicas)
+## ✅ Fase 5 — Portfólio (Listagem + Páginas Dinâmicas) — *Concluída em 2026-05-22*
 
 **Objetivo:** `/portfolio` com grid dos 5 projetos + 5 páginas individuais geradas estaticamente via Content Collections.
 
 **Tarefas:**
-- [ ] Criar `src/content/config.ts` com schema Zod completo (SDD §3.1)
-- [ ] Criar 5 arquivos `.md` em `src/content/projects/` com dados reais
-- [ ] Colocar imagens otimizadas em `src/assets/projects/<slug>/`
-- [ ] Implementar `<ProjectCard />`
-- [ ] Implementar `<ProjectGrid />` responsivo
-- [ ] Implementar página `/portfolio/index.astro` listando todos
-- [ ] Implementar `src/pages/portfolio/[slug].astro` com `getStaticPaths()`
-- [ ] Implementar `<ProjectGallery />` com navegação por teclado (Tab + Setas, fechar com Esc)
-- [ ] Implementar `<ProjectFichaTecnica />` em grid
-- [ ] Renderizar `<Content />` (Markdown opcional do projeto)
-- [ ] Breadcrumb na página individual
-- [ ] CTA final na página individual linkando para `/contato`
-- [ ] Metadata dinâmica por projeto
+- [x] Criar `src/content.config.ts` com schema Zod completo (Astro 6 format com glob loader)
+- [x] Criar 5 arquivos `.md` em `src/content/projects/` com conteúdo provisório temático
+- [x] Criar imagens SVG placeholder em `public/images/projects/` (24 SVGs — capa + galeria por projeto)
+- [x] Implementar `<ProjectCard />`
+- [x] Implementar `<ProjectGrid />` responsivo
+- [x] Implementar página `/portfolio/index.astro` listando todos
+- [x] Implementar `src/pages/portfolio/[slug].astro` com `getStaticPaths()`
+- [x] Implementar `<ProjectGallery />` com navegação por teclado (Tab + Setas, fechar com Esc, focus trap)
+- [x] Implementar `<ProjectFichaTecnica />` em grid
+- [x] Renderizar `<Content />` (Markdown do projeto via `render()` do astro:content)
+- [x] Breadcrumb na página individual
+- [x] CTA final na página individual linkando para `/contato`
+- [x] Metadata dinâmica por projeto (title, description, ogImage)
+- [ ] Substituir imagens SVG por fotos reais quando cliente entregar *(pendente — Fase 0)*
 
 **Complexidade:** Alta — galeria com acessibilidade por teclado + Content Collections + metadata dinâmica.
 **Modelo recomendado:** **Sonnet 4.6** para a maior parte. **Opus 4.7** especificamente para a `<ProjectGallery />` se quisermos uma implementação polida com transições suaves, suporte completo a teclado, e snap-scroll bem afinado.
@@ -302,7 +303,7 @@ Cada etapa contém:
 | 2 | Design System base | Média | **Sonnet 4.6** | Sim | ✅ Concluída |
 | 3 | Layout global + CI/QA | Média-Alta | **Sonnet 4.6** (CI com **Opus** se travar) | Sim | ✅ Concluída |
 | 4 | Página Home | Média | **Sonnet 4.6** (+ Opus revisão) | Não | ✅ Concluída |
-| 5 | Portfólio + Content Collections | Alta | **Sonnet 4.6** (Galeria com **Opus 4.7**) | Não | ⬜ Pendente |
+| 5 | Portfólio + Content Collections | Alta | **Sonnet 4.6** (Galeria com **Opus 4.7**) | Não | ✅ Concluída |
 | 6 | Contato + form + smoke test | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
 | 7 | SEO + Sitemap | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
 | 8 | Performance | Alta | **Opus 4.7** | Sim | ⬜ Pendente |
