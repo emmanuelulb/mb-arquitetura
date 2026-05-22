@@ -56,22 +56,20 @@ Cada etapa contém:
 
 ---
 
-## Fase 1 — Setup do Projeto
+## ✅ Fase 1 — Setup do Projeto — *Concluída em 2026-05-21*
 
 **Objetivo:** Projeto Astro inicializado, integrations configuradas, ambiente de dev rodando, deploy Vercel automático no push.
 
 **Tarefas:**
-- [ ] `npm create astro@latest mb-arquitetura -- --template minimal --typescript strict`
-- [ ] Adicionar integrations:
-  - `npx astro add vercel` → adapter `@astrojs/vercel/static`
-  - `npx astro add sitemap`
-- [ ] Instalar fontes: `npm i @fontsource/playfair-display @fontsource/inter`
-- [ ] Configurar `astro.config.mjs` (site URL, integrations, headers de segurança)
-- [ ] Configurar `tsconfig.json` strict
-- [ ] Criar estrutura de pastas conforme SDD §2
-- [ ] Adicionar `.env.example`, atualizar `.gitignore` para `.env`
-- [ ] Conectar Vercel ao repositório
-- [ ] Validar primeiro deploy automático (página em branco)
+- [x] Instalar Astro 6 com template minimal e TypeScript strict
+- [x] Adicionar integrations: `@astrojs/vercel` e `@astrojs/sitemap`
+- [x] Instalar fontes: `@fontsource/playfair-display` e `@fontsource/inter`
+- [x] Configurar `astro.config.mjs` (site URL, integrations, adapter Vercel)
+- [x] Configurar `tsconfig.json` strict
+- [x] Criar estrutura de pastas conforme SDD §2
+- [x] `.env.example` versionado, `.gitignore` atualizado para `.env`
+- [ ] Conectar Vercel ao repositório *(pendente — passo externo)*
+- [ ] Validar primeiro deploy automático *(pendente — aguarda conexão Vercel)*
 
 **Complexidade:** Baixa — comandos `astro add` resolvem 90% do setup.
 **Modelo recomendado:** **Haiku 4.5** — scaffolding canônico.
@@ -79,21 +77,22 @@ Cada etapa contém:
 
 ---
 
-## Fase 2 — Design System Base
+## ✅ Fase 2 — Design System Base — *Concluída em 2026-05-21*
 
 **Objetivo:** Tokens, fontes, reset, componentes UI primitivos (`Button`, `Container`, `SectionTitle`, `Logo`) prontos.
 
 **Tarefas:**
-- [ ] Criar `src/styles/tokens.css` com variáveis do SDD §5.1
-- [ ] Criar `src/styles/reset.css` (modern CSS reset)
-- [ ] Criar `src/styles/global.css` importando reset + tokens + fontes
-- [ ] Importar `global.css` em `BaseLayout.astro`
-- [ ] Implementar `<Button />` com variantes `primary | secondary | ghost`
-- [ ] Implementar `<Container />` responsivo
-- [ ] Implementar `<SectionTitle />` (eyebrow + h2 + sub)
-- [ ] Implementar `<Logo />` (carrega SVG ou wordmark provisório)
-- [ ] Validar contraste com axe ou WebAIM contrast checker
-- [ ] Criar página `/dev-system` (não publicada — adicionar ao `robots.txt`) com showcase dos componentes
+- [x] Criar `src/styles/tokens.css` com variáveis do SDD §5.1
+- [x] Criar `src/styles/reset.css` (modern CSS reset + prefers-reduced-motion)
+- [x] Criar `src/styles/global.css` importando reset + tokens + fontes
+- [x] Criar `BaseLayout.astro` com head completo (OG, Twitter Card, Plausible, canonical, skip-link)
+- [x] Implementar `<Button />` com variantes `primary | secondary | ghost`
+- [x] Implementar `<Container />` responsivo
+- [x] Implementar `<SectionTitle />` (eyebrow + h2 + sub)
+- [x] Implementar `<Logo />` (wordmark provisório — aguarda SVG do cliente)
+- [ ] Validar contraste com axe ou WebAIM contrast checker *(pendente — tokens já atendem WCAG AA conforme SDD §7)*
+- [x] Criar página `/dev-system` com showcase completo (cores, tipografia, espaçamento, componentes)
+- [x] Adicionar `/dev-system` ao `robots.txt`
 
 **Complexidade:** Média — decisões visuais que reverberam em todo o projeto.
 **Modelo recomendado:** **Sonnet 4.6**. Para refinamento visual editorial mais sofisticado (microespaçamento, ritmo tipográfico), invocar a skill **emil-design-eng** ou **impeccable** em cima do output.
@@ -296,20 +295,20 @@ Cada etapa contém:
 
 ## Resumo executivo — Tabela de Etapas
 
-| Fase | Etapa | Complexidade | Modelo | Bloqueia? |
-|---|---|---|---|---|
-| 0 | Pré-desenvolvimento (conteúdo) | N/A | Haiku/Sonnet (apoio) | Sim |
-| 1 | Setup do projeto Astro | Baixa | **Haiku 4.5** | Não |
-| 2 | Design System base | Média | **Sonnet 4.6** | Sim |
-| 3 | Layout global + CI/QA | Média-Alta | **Sonnet 4.6** (CI com **Opus** se travar) | Sim |
-| 4 | Página Home | Média | **Sonnet 4.6** (+ Opus revisão) | Não |
-| 5 | Portfólio + Content Collections | Alta | **Sonnet 4.6** (Galeria com **Opus 4.7**) | Não |
-| 6 | Contato + form + smoke test | Média | **Sonnet 4.6** | Não |
-| 7 | SEO + Sitemap | Média | **Sonnet 4.6** | Não |
-| 8 | Performance | Alta | **Opus 4.7** | Sim |
-| 9 | A11y + QA cross-browser | Alta | **Opus 4.7** | Sim |
-| 10 | Deploy + Plausible + go-live | Baixa-Média | **Sonnet 4.6** | — |
-| 11 | Pós-go-live (v1.1) | Variável | Variável | — |
+| Fase | Etapa | Complexidade | Modelo | Bloqueia? | Status |
+|---|---|---|---|---|---|
+| 0 | Pré-desenvolvimento (conteúdo) | N/A | Haiku/Sonnet (apoio) | Sim | 🔄 Em andamento |
+| 1 | Setup do projeto Astro | Baixa | **Haiku 4.5** | Não | ✅ Concluída |
+| 2 | Design System base | Média | **Sonnet 4.6** | Sim | ✅ Concluída |
+| 3 | Layout global + CI/QA | Média-Alta | **Sonnet 4.6** (CI com **Opus** se travar) | Sim | ⬜ Pendente |
+| 4 | Página Home | Média | **Sonnet 4.6** (+ Opus revisão) | Não | ⬜ Pendente |
+| 5 | Portfólio + Content Collections | Alta | **Sonnet 4.6** (Galeria com **Opus 4.7**) | Não | ⬜ Pendente |
+| 6 | Contato + form + smoke test | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
+| 7 | SEO + Sitemap | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
+| 8 | Performance | Alta | **Opus 4.7** | Sim | ⬜ Pendente |
+| 9 | A11y + QA cross-browser | Alta | **Opus 4.7** | Sim | ⬜ Pendente |
+| 10 | Deploy + Plausible + go-live | Baixa-Média | **Sonnet 4.6** | — | ⬜ Pendente |
+| 11 | Pós-go-live (v1.1) | Variável | Variável | — | ⬜ Pendente |
 
 ---
 
