@@ -5,6 +5,7 @@ interface Props {
   subtitle?: string;
   align?: 'left' | 'center';
   as?: 'h1' | 'h2' | 'h3';
+  id?: string;
 }
 
 const {
@@ -13,10 +14,11 @@ const {
   subtitle,
   align = 'left',
   as: Heading = 'h2',
+  id,
 } = Astro.props;
 ---
 
-<div class:list={['section-title', `section-title--${align}`]}>
+<div class:list={['section-title', `section-title--${align}`]} id={id}>
   {eyebrow && <span class="eyebrow">{eyebrow}</span>}
   <Heading class="title">{title}</Heading>
   {subtitle && <p class="subtitle">{subtitle}</p>}
