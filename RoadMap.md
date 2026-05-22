@@ -68,8 +68,8 @@ Cada etapa contém:
 - [x] Configurar `tsconfig.json` strict
 - [x] Criar estrutura de pastas conforme SDD §2
 - [x] `.env.example` versionado, `.gitignore` atualizado para `.env`
-- [ ] Conectar Vercel ao repositório *(pendente — passo externo)*
-- [ ] Validar primeiro deploy automático *(pendente — aguarda conexão Vercel)*
+- [x] Conectar Vercel ao repositório — GitHub integration ativa
+- [x] Validar primeiro deploy automático — `mb-arquitetura.vercel.app` no ar ✓
 
 **Complexidade:** Baixa — comandos `astro add` resolvem 90% do setup.
 **Modelo recomendado:** **Haiku 4.5** — scaffolding canônico.
