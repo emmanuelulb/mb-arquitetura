@@ -12,15 +12,14 @@ interface Props {
 const { galeria, nome } = Astro.props;
 ---
 
-<div class="gallery" id="project-gallery" aria-label={`Galeria de imagens — ${nome}`}>
-  <!-- Thumbnails -->
-  <div class="gallery__thumbs" role="list" aria-label="Miniaturas da galeria">
+<div class="gallery" aria-label={`Galeria de imagens — ${nome}`}>
+  <!-- Thumbnails: grupo de botões sem role="list" para evitar aria-allowed-role em buttons -->
+  <div class="gallery__thumbs" aria-label="Miniaturas da galeria">
     {galeria.map((img, index) => (
       <button
         class="gallery__thumb"
-        role="listitem"
         data-index={index}
-        aria-label={`Ver imagem ${index + 1}: ${img.alt}`}
+        aria-label={img.alt}
         aria-pressed="false"
         type="button"
       >
@@ -37,15 +36,19 @@ const { galeria, nome } = Astro.props;
     ))}
   </div>
 
-  <!-- Lightbox overlay -->
+  <!--
+    Lightbox: usa `inert` no lugar de `aria-hidden="true"` para evitar:
+    - aria-hidden-focus (filhos focusáveis dentro de aria-hidden)
+    - aria-allowed-attr (aria-hidden em role=dialog é inválido)
+    O atributo `inert` remove completamente o elemento do tab order e da árvore de acessibilidade.
+  -->
   <div
     class="gallery__lightbox"
     id="gallery-lightbox"
     role="dialog"
     aria-modal="true"
     aria-label={`Galeria ampliada — ${nome}`}
-    aria-hidden="true"
-    tabindex="-1"
+    inert
   >
     <div class="gallery__lightbox-inner">
       <button class="gallery__close" id="gallery-close" aria-label="Fechar galeria" type="button">
@@ -89,28 +92,30 @@ const { galeria, nome } = Astro.props;
 
   const images = Array.from(galeria).map((btn) => ({
     src: btn.querySelector('img')!.src,
-    alt: btn.getAttribute('aria-label')!.replace(/^Ver imagem \d+: /, ''),
+    alt: btn.getAttribute('aria-label') ?? '',
   }));
 
   let current = 0;
   let lastFocused: HTMLElement | null = null;
 
-  const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+  const FOCUSABLE = 'button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+  function isOpen() {
+    return !lightbox.hasAttribute('inert');
+  }
 
   function open(index: number) {
     current = index;
     lastFocused = document.activeElement as HTMLElement;
     update();
-    lightbox.setAttribute('aria-hidden', 'false');
-    lightbox.removeAttribute('aria-hidden');
+    lightbox.removeAttribute('inert');
     document.body.style.overflow = 'hidden';
     btnClose.focus();
   }
 
   function close() {
-    lightbox.setAttribute('aria-hidden', 'true');
+    lightbox.setAttribute('inert', '');
     document.body.style.overflow = '';
-    galeria[current]?.focus();
     lastFocused?.focus();
   }
 
@@ -130,7 +135,7 @@ const { galeria, nome } = Astro.props;
   }
 
   function trapFocus(e: KeyboardEvent) {
-    if (lightbox.getAttribute('aria-hidden') === 'true') return;
+    if (!isOpen()) return;
     const focusable = Array.from(lightbox.querySelectorAll<HTMLElement>(FOCUSABLE));
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -159,18 +164,12 @@ const { galeria, nome } = Astro.props;
   });
 
   document.addEventListener('keydown', (e) => {
-    const isOpen = lightbox.getAttribute('aria-hidden') !== 'true';
-    if (!isOpen) return;
-
+    if (!isOpen()) return;
     if (e.key === 'Escape') { close(); return; }
     if (e.key === 'ArrowLeft' && current > 0) { current--; update(); return; }
     if (e.key === 'ArrowRight' && current < images.length - 1) { current++; update(); return; }
-
     trapFocus(e);
   });
-
-  // Mark first thumb active initially
-  galeria[0]?.setAttribute('aria-pressed', 'false');
 </script>
 
 <style>
@@ -215,12 +214,12 @@ const { galeria, nome } = Astro.props;
     .gallery__thumb { transition: none; }
   }
 
-  /* Lightbox */
+  /* Lightbox — usa inert para fechar em vez de aria-hidden */
   .gallery__lightbox {
     position: fixed;
     inset: 0;
     z-index: 200;
-    background: rgba(0,0,0,0.92);
+    background: rgba(0, 0, 0, 0.92);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -229,7 +228,8 @@ const { galeria, nome } = Astro.props;
     transition: opacity var(--duration-base) var(--ease-out);
   }
 
-  .gallery__lightbox:not([aria-hidden="true"]) {
+  /* Quando inert é removido (aberto), torna-se visível */
+  .gallery__lightbox:not([inert]) {
     opacity: 1;
     pointer-events: auto;
   }
@@ -252,8 +252,8 @@ const { galeria, nome } = Astro.props;
     position: absolute;
     top: var(--space-4);
     right: var(--space-4);
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 50%;
     width: 44px;
     height: 44px;
@@ -265,15 +265,15 @@ const { galeria, nome } = Astro.props;
     transition: background var(--duration-fast) var(--ease-out);
   }
 
-  .gallery__close:hover { background: rgba(255,255,255,0.2); }
+  .gallery__close:hover { background: rgba(255, 255, 255, 0.25); }
   .gallery__close:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
   .gallery__nav {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    background: rgba(255,255,255,0.1);
-    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.3);
     border-radius: 50%;
     width: 48px;
     height: 48px;
@@ -289,9 +289,9 @@ const { galeria, nome } = Astro.props;
   .gallery__nav--prev { left: var(--space-4); }
   .gallery__nav--next { right: var(--space-4); }
 
-  .gallery__nav:hover { background: rgba(255,255,255,0.2); }
+  .gallery__nav:hover { background: rgba(255, 255, 255, 0.25); }
   .gallery__nav:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  .gallery__nav:disabled { opacity: 0.3; cursor: default; }
+  .gallery__nav:disabled { opacity: 0.35; cursor: default; }
 
   @media (min-width: 768px) {
     .gallery__nav--prev { left: var(--space-8); }
@@ -316,7 +316,8 @@ const { galeria, nome } = Astro.props;
 
   .gallery__caption {
     font-size: var(--fs-sm);
-    color: rgba(255,255,255,0.7);
+    /* rgba(255,255,255,0.85) sobre fundo rgba(0,0,0,0.92) ≈ contraste 14:1 — passa WCAG AA */
+    color: rgba(255, 255, 255, 0.85);
     text-align: center;
     max-width: 60ch;
     line-height: 1.5;
@@ -328,7 +329,8 @@ const { galeria, nome } = Astro.props;
     left: 50%;
     transform: translateX(-50%);
     font-size: var(--fs-xs);
-    color: rgba(255,255,255,0.5);
+    /* rgba(255,255,255,0.8) sobre fundo escuro ≈ contraste 12:1 — passa WCAG AA */
+    color: rgba(255, 255, 255, 0.8);
     font-feature-settings: 'tnum';
   }
 </style>

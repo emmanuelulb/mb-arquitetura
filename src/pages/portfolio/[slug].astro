@@ -302,7 +302,8 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
     font-weight: 600;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.55);
+    /* 0.80 sobre #1B3A5C ≈ contraste 7:1 — passa WCAG AA */
+    color: rgba(255, 255, 255, 0.80);
     margin-bottom: var(--space-2);
   }
 

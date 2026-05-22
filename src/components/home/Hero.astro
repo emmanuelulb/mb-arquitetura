@@ -91,7 +91,8 @@ import Container from '../ui/Container.astro';
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.6);
+    /* 0.80 sobre gradiente escuro ≈ contraste ≥ 7:1 — passa WCAG AA */
+    color: rgba(255, 255, 255, 0.80);
   }
 
   .hero__headline {
