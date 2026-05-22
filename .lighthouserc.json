@@ -24,7 +24,7 @@
         {
           "matchingUrlPattern": ".*(404|dev-system).*",
           "assertions": {
-            "categories:seo": "off"
+            "categories:seo": ["warn", { "minScore": 0 }]
           }
         }
       ]
