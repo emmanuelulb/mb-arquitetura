@@ -1,11 +1,10 @@
-# Next.js
-/.next/
-/out/
-/build/
+# Astro
+dist/
+.astro/
 
 # Dependencies
-/node_modules/
-/.pnp
+node_modules/
+.pnp
 .pnp.js
 .pnp.cjs
 .yarn/install-state.gz
@@ -14,7 +13,7 @@
 /dist/
 
 # Testing
-/coverage/
+coverage/
 
 # Misc
 .DS_Store
@@ -34,9 +33,8 @@ yarn-error.log*
 # Vercel
 .vercel
 
-# Typescript
+# TypeScript
 *.tsbuildinfo
-next-env.d.ts
 
 # IDE
 .vscode/*
@@ -46,7 +44,7 @@ next-env.d.ts
 
 # OS
 $RECYCLE.BIN/
-ehthumbs.db
+Thumbs.db
 
 # Build artifacts
 *.log
