@@ -1,0 +1,183 @@
+---
+import { getCollection } from 'astro:content';
+import Container from '../ui/Container.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+import Button from '../ui/Button.astro';
+
+const destaques = (await getCollection('projects'))
+  .filter((p) => p.data.destaque)
+  .sort((a, b) => a.data.ordem - b.data.ordem)
+  .slice(0, 3);
+
+const temProjetos = destaques.length > 0;
+---
+
+<section class="portfolio-preview" id="portfolio" aria-labelledby="portfolio-titulo">
+  <Container>
+    <div class="portfolio-preview__header">
+      <SectionTitle
+        eyebrow="Portfólio"
+        title="Projetos que transformam espaços"
+        subtitle="Edificações multifamiliares projetadas com rigor técnico e entregues dentro do prazo."
+        id="portfolio-titulo"
+      />
+      <Button href="/portfolio" variant="secondary" class="portfolio-preview__ver-todos">
+        Ver todos os projetos →
+      </Button>
+    </div>
+
+    {temProjetos ? (
+      <div class="portfolio-preview__grid">
+        {destaques.map((projeto) => (
+          <a href={`/portfolio/${projeto.id}`} class="portfolio-preview__card">
+            <div class="portfolio-preview__card-img">
+              <div class="portfolio-preview__card-overlay" aria-hidden="true"></div>
+              <div class="portfolio-preview__card-placeholder" aria-hidden="true"></div>
+            </div>
+            <div class="portfolio-preview__card-info">
+              <h3 class="portfolio-preview__card-nome">{projeto.data.nome}</h3>
+              <p class="portfolio-preview__card-local">{projeto.data.localizacao}</p>
+              <span class="portfolio-preview__card-area">
+                {projeto.data.areaTotalM2.toLocaleString('pt-BR')} m²
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <!-- Placeholder enquanto projetos reais não chegam (Fase 0 pendente) -->
+      <div class="portfolio-preview__grid">
+        {[
+          { nome: 'Residencial Aurora', local: 'João Pessoa, PB', area: '4.200 m²', status: 'Concluído' },
+          { nome: 'Edifício Praça Central', local: 'João Pessoa, PB', area: '6.800 m²', status: 'Em andamento' },
+          { nome: 'Residencial Mirante', local: 'Cabedelo, PB', area: '3.500 m²', status: 'Concluído' },
+        ].map((p) => (
+          <div class="portfolio-preview__card portfolio-preview__card--placeholder">
+            <div class="portfolio-preview__card-img">
+              <div class="portfolio-preview__card-placeholder" aria-hidden="true">
+                <span>{p.status}</span>
+              </div>
+            </div>
+            <div class="portfolio-preview__card-info">
+              <h3 class="portfolio-preview__card-nome">{p.nome}</h3>
+              <p class="portfolio-preview__card-local">{p.local}</p>
+              <span class="portfolio-preview__card-area">{p.area}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </Container>
+</section>
+
+<style>
+  .portfolio-preview {
+    padding-block: var(--space-24);
+  }
+
+  .portfolio-preview__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin-bottom: var(--space-12);
+  }
+
+  @media (min-width: 768px) {
+    .portfolio-preview__header {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+  }
+
+  /* Grid */
+  .portfolio-preview__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 768px) {
+    .portfolio-preview__grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* Card */
+  .portfolio-preview__card {
+    display: block;
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    transition: transform var(--duration-base) var(--ease-out),
+                box-shadow var(--duration-base) var(--ease-out);
+  }
+
+  .portfolio-preview__card:not(.portfolio-preview__card--placeholder):hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.1);
+  }
+
+  .portfolio-preview__card-img {
+    position: relative;
+    aspect-ratio: 4/3;
+    background: var(--color-surface-alt);
+    overflow: hidden;
+  }
+
+  .portfolio-preview__card-placeholder {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--color-primary) 0%, #2a5080 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.5);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .portfolio-preview__card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 60%);
+    z-index: 1;
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .portfolio-preview__card:hover .portfolio-preview__card-overlay {
+    opacity: 1;
+  }
+
+  .portfolio-preview__card-info {
+    padding: var(--space-4) var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .portfolio-preview__card-nome {
+    font-family: var(--font-display);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .portfolio-preview__card-local {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+  }
+
+  .portfolio-preview__card-area {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--color-primary);
+    text-transform: uppercase;
+  }
+</style>

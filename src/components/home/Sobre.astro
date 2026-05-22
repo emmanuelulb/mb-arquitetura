@@ -1,0 +1,109 @@
+---
+import Container from '../ui/Container.astro';
+import SectionTitle from '../ui/SectionTitle.astro';
+import Button from '../ui/Button.astro';
+---
+
+<!-- CONTEÚDO PROVISÓRIO — substituir texto e imagem pelos reais do cliente -->
+<section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
+  <Container>
+    <div class="sobre__grid">
+      <div class="sobre__visual" aria-hidden="true">
+        <div class="sobre__img-placeholder">
+          <span>Foto da equipe<br />ou escritório</span>
+        </div>
+      </div>
+
+      <div class="sobre__texto">
+        <SectionTitle
+          eyebrow="Sobre a MB"
+          title="Arquitetura com comprometimento real"
+          id="sobre-titulo"
+        />
+
+        <div class="sobre__corpo">
+          <p>
+            Somos um escritório de arquitetura com mais de uma década de experiência
+            em projetos residenciais multifamiliares no mercado paraibano. Nascemos
+            para atender um nicho específico: o incorporador que precisa de agilidade
+            sem abrir mão da qualidade técnica.
+          </p>
+          <p>
+            Nossa metodologia une planejamento rigoroso e comunicação direta.
+            Entregamos projetos completos — do estudo preliminar ao detalhamento
+            executivo — com prazos que o canteiro pode respeitar.
+          </p>
+        </div>
+
+        <Button href="/contato" variant="secondary">
+          Fale com a equipe
+        </Button>
+      </div>
+    </div>
+  </Container>
+</section>
+
+<style>
+  .sobre {
+    padding-block: var(--space-24);
+    background-color: var(--color-surface-alt);
+  }
+
+  .sobre__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+    align-items: center;
+  }
+
+  @media (min-width: 768px) {
+    .sobre__grid {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-16);
+    }
+  }
+
+  /* Imagem */
+  .sobre__visual {
+    order: -1;
+  }
+
+  @media (min-width: 768px) {
+    .sobre__visual {
+      order: 0;
+    }
+  }
+
+  /* Placeholder — remover quando imagem real chegar */
+  .sobre__img-placeholder {
+    aspect-ratio: 4/3;
+    background: linear-gradient(135deg, var(--color-primary) 0%, #2a5080 100%);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.4);
+    font-size: var(--fs-sm);
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* Texto */
+  .sobre__texto {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .sobre__corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .sobre__corpo p {
+    font-size: var(--fs-base);
+    color: var(--color-text);
+    line-height: 1.75;
+  }
+</style>

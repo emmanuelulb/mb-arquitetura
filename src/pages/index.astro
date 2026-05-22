@@ -1,15 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import Sobre from '../components/home/Sobre.astro';
+import PortfolioPreview from '../components/home/PortfolioPreview.astro';
+import Pilares from '../components/home/Pilares.astro';
+import CtaFinal from '../components/home/CtaFinal.astro';
 ---
 
 <BaseLayout
   title="MB Arquitetura — Projetos Multifamiliares com Agilidade e Honestidade"
-  description="Escritório de arquitetura especializado em projetos de edificações multifamiliares residenciais em João Pessoa, PB."
+  description="Escritório de arquitetura especializado em projetos de edificações multifamiliares residenciais em João Pessoa, PB. Rigor técnico, prazos reais e transparência."
 >
   <main id="main-content">
-    <!-- Conteúdo implementado na Fase 4 -->
-    <p style="padding: 4rem 2rem; font-family: sans-serif; color: #6B7280;">
-      Site em desenvolvimento.
-    </p>
+    <Hero />
+    <Sobre />
+    <PortfolioPreview />
+    <Pilares />
+    <CtaFinal />
   </main>
 </BaseLayout>
