@@ -21,7 +21,8 @@ test.describe('Navegação básica', () => {
 
   test('página 404 é exibida para rota inexistente', async ({ page }) => {
     await page.goto('/pagina-que-nao-existe');
-    await expect(page.locator('h1')).toContainText('404');
+    await expect(page.locator('h1')).toContainText('Página não encontrada');
+    await expect(page.locator('.not-found__code')).toContainText('404');
   });
 
   test('skip-link está presente e acessível', async ({ page }) => {
