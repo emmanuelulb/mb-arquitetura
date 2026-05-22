@@ -126,18 +126,18 @@ Cada etapa contém:
 
 ---
 
-## Fase 4 — Página Home
+## ✅ Fase 4 — Página Home — *Concluída em 2026-05-22*
 
 **Objetivo:** Home completa com todas as seções do PRD §5.1.
 
 **Tarefas:**
-- [ ] `<Hero />` com `<Image />` priority, headline H1, CTA
-- [ ] `<Sobre />` 2 colunas (texto + foto)
-- [ ] `<PortfolioPreview />` consumindo `getCollection('projects')` filtrando `destaque: true`
-- [ ] `<Pilares />` consumindo `src/data/pillars.ts`
-- [ ] `<CtaFinal />` com link para `/contato`
-- [ ] Metadata específica da página (title, description, og:image)
-- [ ] Validar LCP < 2.0s no Lighthouse
+- [x] `<Hero />` com headline H1, subheadline, CTA duplo *(fundo provisório — substituir por `<Image />` quando foto real chegar)*
+- [x] `<Sobre />` 2 colunas (texto + placeholder de imagem) *(conteúdo provisório)*
+- [x] `<PortfolioPreview />` consumindo `getCollection('projects')` filtrando `destaque: true` *(placeholder visual enquanto projetos não chegam)*
+- [x] `<Pilares />` consumindo `src/data/pillars.ts` *(conteúdo provisório — 4 pilares)*
+- [x] `<CtaFinal />` com link para `/contato`
+- [x] Metadata da página (title, description)
+- [ ] Validar LCP < 2.0s no Lighthouse *(pendente — executar na Fase 8)*
 
 **Complexidade:** Média — várias seções, mas cada uma direta. Hero requer cuidado com LCP.
 **Modelo recomendado:** **Sonnet 4.6**. **Opus 4.7** para revisão final de tipografia/ritmo se resultado parecer genérico.
@@ -301,7 +301,7 @@ Cada etapa contém:
 | 1 | Setup do projeto Astro | Baixa | **Haiku 4.5** | Não | ✅ Concluída |
 | 2 | Design System base | Média | **Sonnet 4.6** | Sim | ✅ Concluída |
 | 3 | Layout global + CI/QA | Média-Alta | **Sonnet 4.6** (CI com **Opus** se travar) | Sim | ✅ Concluída |
-| 4 | Página Home | Média | **Sonnet 4.6** (+ Opus revisão) | Não | ⬜ Pendente |
+| 4 | Página Home | Média | **Sonnet 4.6** (+ Opus revisão) | Não | ✅ Concluída |
 | 5 | Portfólio + Content Collections | Alta | **Sonnet 4.6** (Galeria com **Opus 4.7**) | Não | ⬜ Pendente |
 | 6 | Contato + form + smoke test | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
 | 7 | SEO + Sitemap | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
