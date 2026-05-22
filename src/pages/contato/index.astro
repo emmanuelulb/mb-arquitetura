@@ -1,0 +1,99 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Container from '../../components/ui/Container.astro';
+import ContactForm from '../../components/contact/ContactForm.astro';
+import ContactInfo from '../../components/contact/ContactInfo.astro';
+---
+
+<BaseLayout
+  title="Contato — MB Arquitetura"
+  description="Entre em contato com a MB Arquitetura para solicitar um orçamento ou tirar dúvidas sobre projetos de edificações multifamiliares residenciais em João Pessoa, PB."
+>
+  <main id="main-content">
+    <section class="contato-hero">
+      <Container>
+        <div class="contato-hero__inner">
+          <p class="contato-hero__eyebrow">Fale com a gente</p>
+          <h1 class="contato-hero__titulo">Vamos conversar sobre o seu projeto</h1>
+          <p class="contato-hero__sub">
+            Preencha o formulário e retornamos em até 24 horas. Ou, se preferir, use o WhatsApp para uma resposta mais rápida.
+          </p>
+        </div>
+      </Container>
+    </section>
+
+    <section class="contato-body" aria-label="Formulário e informações de contato">
+      <Container>
+        <div class="contato-body__grid">
+          <div class="contato-body__form">
+            <ContactForm />
+          </div>
+          <div class="contato-body__info">
+            <ContactInfo />
+          </div>
+        </div>
+      </Container>
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  .contato-hero {
+    padding-block: var(--space-16) var(--space-10);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .contato-hero__inner {
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .contato-hero__eyebrow {
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-primary);
+  }
+
+  .contato-hero__titulo {
+    font-family: var(--font-display);
+    font-size: clamp(var(--fs-2xl), 4vw, var(--fs-3xl));
+    font-weight: 700;
+    color: var(--color-text);
+    line-height: 1.15;
+  }
+
+  .contato-hero__sub {
+    font-size: var(--fs-lg);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+
+  .contato-body {
+    padding-block: var(--space-16) var(--space-24);
+  }
+
+  .contato-body__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .contato-body__grid {
+      grid-template-columns: 1fr 340px;
+      gap: var(--space-16);
+    }
+  }
+
+  @media (min-width: 900px) {
+    .contato-body__info {
+      position: sticky;
+      top: calc(80px + var(--space-8));
+    }
+  }
+</style>

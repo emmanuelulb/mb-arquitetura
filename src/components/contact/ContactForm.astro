@@ -1,0 +1,482 @@
+---
+const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+---
+
+<section class="form-wrap" aria-labelledby="form-titulo">
+  <h2 class="form-titulo" id="form-titulo">Envie sua mensagem</h2>
+  <p class="form-sub">Respondemos em até 24 horas nos dias úteis.</p>
+
+  <!-- Estado de sucesso (oculto inicialmente) -->
+  <div
+    class="form-success"
+    id="form-success"
+    role="alert"
+    aria-live="assertive"
+    hidden
+  >
+    <div class="form-success__icon" aria-hidden="true">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polyline points="9 12 11 14 15 10"/>
+      </svg>
+    </div>
+    <h3 class="form-success__titulo">Mensagem enviada!</h3>
+    <p class="form-success__texto">
+      Recebemos o seu contato e responderemos em breve pelo e-mail informado.
+    </p>
+    <button class="form-success__reset" id="form-reset" type="button">
+      Enviar outra mensagem
+    </button>
+  </div>
+
+  <!-- Formulário -->
+  <form
+    class="form"
+    id="contact-form"
+    novalidate
+    data-key={WEB3FORMS_KEY}
+  >
+    <!-- Campos ocultos do Web3Forms -->
+    <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+    <input type="hidden" name="subject" value="Novo contato via site — MB Arquitetura" />
+    <input type="hidden" name="from_name" value="Site MB Arquitetura" />
+
+    <!-- Honeypot anti-spam -->
+    <input
+      type="text"
+      name="_honey"
+      tabindex="-1"
+      autocomplete="off"
+      aria-hidden="true"
+      style="display:none"
+    />
+
+    <!-- Erro global -->
+    <div
+      class="form-error-global"
+      id="form-error-global"
+      role="alert"
+      aria-live="assertive"
+      hidden
+    ></div>
+
+    <div class="form__grid">
+      <!-- Nome -->
+      <div class="form__field">
+        <label class="form__label" for="field-nome">
+          Nome <span class="form__required" aria-hidden="true">*</span>
+        </label>
+        <input
+          class="form__input"
+          id="field-nome"
+          name="name"
+          type="text"
+          autocomplete="name"
+          required
+          minlength="2"
+          aria-describedby="erro-nome"
+          aria-required="true"
+        />
+        <span class="form__field-error" id="erro-nome" role="alert" aria-live="polite"></span>
+      </div>
+
+      <!-- E-mail -->
+      <div class="form__field">
+        <label class="form__label" for="field-email">
+          E-mail <span class="form__required" aria-hidden="true">*</span>
+        </label>
+        <input
+          class="form__input"
+          id="field-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          aria-describedby="erro-email"
+          aria-required="true"
+        />
+        <span class="form__field-error" id="erro-email" role="alert" aria-live="polite"></span>
+      </div>
+
+      <!-- Telefone (opcional) -->
+      <div class="form__field form__field--full">
+        <label class="form__label" for="field-telefone">
+          Telefone / WhatsApp <span class="form__optional">(opcional)</span>
+        </label>
+        <input
+          class="form__input"
+          id="field-telefone"
+          name="phone"
+          type="tel"
+          autocomplete="tel"
+          placeholder="(83) 99999-9999"
+        />
+      </div>
+
+      <!-- Mensagem -->
+      <div class="form__field form__field--full">
+        <label class="form__label" for="field-mensagem">
+          Mensagem <span class="form__required" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          class="form__input form__input--textarea"
+          id="field-mensagem"
+          name="message"
+          rows="5"
+          required
+          minlength="20"
+          aria-describedby="erro-mensagem"
+          aria-required="true"
+          placeholder="Conte-nos sobre o seu projeto..."
+        ></textarea>
+        <span class="form__field-error" id="erro-mensagem" role="alert" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <button class="form__submit" id="form-submit" type="submit">
+      <span class="form__submit-label" id="submit-label">Enviar mensagem</span>
+      <span class="form__submit-spinner" id="submit-spinner" aria-hidden="true" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M12 2a10 10 0 0 1 10 10"/>
+        </svg>
+        Enviando…
+      </span>
+    </button>
+  </form>
+</section>
+
+<script>
+  const form = document.getElementById('contact-form') as HTMLFormElement;
+  const successBox = document.getElementById('form-success')!;
+  const resetBtn = document.getElementById('form-reset')!;
+  const submitBtn = document.getElementById('form-submit') as HTMLButtonElement;
+  const submitLabel = document.getElementById('submit-label')!;
+  const submitSpinner = document.getElementById('submit-spinner')!;
+  const globalError = document.getElementById('form-error-global')!;
+
+  const ENDPOINT = 'https://api.web3forms.com/submit';
+
+  // Validação por campo
+  const validators: Record<string, (v: string) => string | null> = {
+    name: (v) => v.trim().length < 2 ? 'Informe seu nome completo.' : null,
+    email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? null : 'Informe um e-mail válido.',
+    message: (v) => v.trim().length < 20 ? 'A mensagem deve ter pelo menos 20 caracteres.' : null,
+  };
+
+  function validateField(name: string, value: string): string | null {
+    return validators[name]?.(value) ?? null;
+  }
+
+  function showFieldError(fieldName: string, message: string | null) {
+    const errorEl = document.getElementById(`erro-${fieldName === 'name' ? 'nome' : fieldName === 'email' ? 'email' : 'mensagem'}`);
+    const inputEl = form.querySelector<HTMLElement>(`[name="${fieldName}"]`);
+    if (!errorEl || !inputEl) return;
+
+    if (message) {
+      errorEl.textContent = message;
+      inputEl.setAttribute('aria-invalid', 'true');
+      inputEl.classList.add('form__input--error');
+    } else {
+      errorEl.textContent = '';
+      inputEl.removeAttribute('aria-invalid');
+      inputEl.classList.remove('form__input--error');
+    }
+  }
+
+  function setLoading(loading: boolean) {
+    submitBtn.disabled = loading;
+    submitLabel.hidden = loading;
+    submitSpinner.hidden = !loading;
+    submitBtn.setAttribute('aria-busy', String(loading));
+  }
+
+  function showSuccess() {
+    form.hidden = true;
+    successBox.hidden = false;
+    successBox.focus();
+  }
+
+  function showGlobalError(message: string) {
+    globalError.textContent = message;
+    globalError.hidden = false;
+  }
+
+  function hideGlobalError() {
+    globalError.textContent = '';
+    globalError.hidden = true;
+  }
+
+  // Validação inline ao sair do campo
+  form.addEventListener('blur', (e) => {
+    const target = e.target as HTMLInputElement | HTMLTextAreaElement;
+    if (!target.name || !validators[target.name]) return;
+    showFieldError(target.name, validateField(target.name, target.value));
+  }, true);
+
+  // Limpa erro ao digitar
+  form.addEventListener('input', (e) => {
+    const target = e.target as HTMLInputElement | HTMLTextAreaElement;
+    if (!target.name || !validators[target.name]) return;
+    if (target.value.length > 0) showFieldError(target.name, null);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    hideGlobalError();
+
+    // Valida todos os campos obrigatórios
+    const data = new FormData(form);
+    let hasError = false;
+
+    for (const [name] of Object.entries(validators)) {
+      const value = data.get(name) as string ?? '';
+      const error = validateField(name, value);
+      showFieldError(name, error);
+      if (error) hasError = true;
+    }
+
+    if (hasError) {
+      // Foca o primeiro campo com erro
+      const firstError = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+      firstError?.focus();
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const response = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(data)),
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        // Dispara evento Plausible se disponível
+        if (typeof (window as any).plausible === 'function') {
+          (window as any).plausible('Form Submit Success');
+        }
+        showSuccess();
+      } else {
+        showGlobalError('Não foi possível enviar a mensagem. Tente novamente ou entre em contato pelo WhatsApp.');
+      }
+    } catch {
+      showGlobalError('Erro de conexão. Verifique sua internet e tente novamente.');
+    } finally {
+      setLoading(false);
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    form.reset();
+    form.hidden = false;
+    successBox.hidden = true;
+    hideGlobalError();
+    // Limpa erros residuais
+    for (const name of Object.keys(validators)) showFieldError(name, null);
+    (form.querySelector('[name="name"]') as HTMLElement)?.focus();
+  });
+</script>
+
+<style>
+  .form-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .form-titulo {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .form-sub {
+    font-size: var(--fs-base);
+    color: var(--color-text-muted);
+    margin-top: calc(-1 * var(--space-2));
+  }
+
+  /* Sucesso */
+  .form-success {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-10);
+    background: color-mix(in srgb, var(--color-primary) 6%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-primary) 20%, transparent);
+    border-radius: var(--radius-md);
+  }
+
+  .form-success__icon { color: var(--color-primary); }
+
+  .form-success__titulo {
+    font-family: var(--font-display);
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .form-success__texto {
+    font-size: var(--fs-base);
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+
+  .form-success__reset {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-primary);
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .form-success__reset:focus-visible {
+    outline: 2px solid var(--color-primary);
+    border-radius: 2px;
+  }
+
+  /* Erro global */
+  .form-error-global {
+    padding: var(--space-4) var(--space-5);
+    background: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: var(--radius-md);
+    font-size: var(--fs-sm);
+    color: #b91c1c;
+    line-height: 1.5;
+  }
+
+  /* Grid do formulário */
+  .form__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-5);
+    margin-top: var(--space-2);
+  }
+
+  @media (min-width: 480px) {
+    .form__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .form__field { display: flex; flex-direction: column; gap: var(--space-2); }
+  .form__field--full { grid-column: 1 / -1; }
+
+  .form__label {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .form__required { color: var(--color-primary); margin-left: 2px; }
+  .form__optional {
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+
+  .form__input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--fs-base);
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+    outline: none;
+  }
+
+  .form__input:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  }
+
+  .form__input--error {
+    border-color: #ef4444;
+  }
+
+  .form__input--error:focus {
+    border-color: #ef4444;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+  }
+
+  .form__input--textarea {
+    resize: vertical;
+    min-height: 140px;
+  }
+
+  .form__field-error {
+    font-size: var(--fs-xs);
+    color: #b91c1c;
+    min-height: 1.2em;
+    line-height: 1.4;
+  }
+
+  /* Submit */
+  .form__submit {
+    margin-top: var(--space-4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--color-primary);
+    border: 2px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .form__submit:hover {
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+  }
+
+  .form__submit:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .form__submit:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .form__submit-spinner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .form__submit-spinner svg {
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .form__submit-spinner svg { animation: none; }
+    .form__input { transition: none; }
+    .form__submit { transition: none; }
+  }
+</style>

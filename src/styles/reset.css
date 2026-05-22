@@ -27,6 +27,12 @@ input, button, textarea, select {
   font: inherit;
 }
 
+/* Garante que o atributo `hidden` sempre oculte o elemento,
+   mesmo quando estilos de componente definem display explícito */
+[hidden] {
+  display: none !important;
+}
+
 p, h1, h2, h3, h4, h5, h6 {
   overflow-wrap: break-word;
 }

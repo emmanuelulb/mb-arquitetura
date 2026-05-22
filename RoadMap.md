@@ -171,22 +171,23 @@ Cada etapa contém:
 
 ---
 
-## Fase 6 — Página Contato + Formulário
+## ✅ Fase 6 — Página Contato + Formulário — *Concluída em 2026-05-22*
 
 **Objetivo:** `/contato` com formulário funcional integrado ao Web3Forms entregando e-mail real + Plausible goal disparado.
 
 **Tarefas:**
-- [ ] Implementar `<ContactForm />` com estados idle/submitting/success/error
-- [ ] Integrar Web3Forms via fetch em `<script>` Astro
-- [ ] Honeypot anti-spam
-- [ ] Validação client-side (e-mail, min chars)
-- [ ] Mensagens de erro acessíveis (aria-live)
-- [ ] Implementar `<ContactInfo />` (WhatsApp wa.me + mailto)
-- [ ] Configurar `PUBLIC_WEB3FORMS_KEY` no Vercel
-- [ ] Disparar evento `plausible('Form Submit Success')` no callback de sucesso
-- [ ] Teste manual end-to-end: enviar form de produção e confirmar e-mail recebido
-- [ ] **Escrever Playwright smoke test** (`tests/form.spec.ts`) — intercepta o POST, valida estado de sucesso
-- [ ] Metadata da página
+- [x] Implementar `<ContactForm />` com estados idle/submitting/success/error
+- [x] Integrar Web3Forms via fetch em `<script>` Astro
+- [x] Honeypot anti-spam (`_honey` field oculto)
+- [x] Validação client-side (e-mail, min 2 chars nome, min 20 chars mensagem)
+- [x] Mensagens de erro acessíveis (aria-live="polite" por campo, aria-live="assertive" global)
+- [x] Implementar `<ContactInfo />` (WhatsApp wa.me + mailto + localização)
+- [ ] Configurar `PUBLIC_WEB3FORMS_KEY` no Vercel *(pendente — fazer em Settings → Env Vars)*
+- [x] Disparar evento `plausible('Form Submit Success')` no callback de sucesso
+- [ ] Teste manual end-to-end: enviar form de produção e confirmar e-mail recebido *(pendente — validar após deploy)*
+- [x] **Playwright smoke tests** (`tests/form.spec.ts`) — 4 testes: carregamento, validação, sucesso (POST mock), reset
+- [x] Metadata da página (title, description)
+- [x] Fix: `[hidden] { display: none !important }` no reset.css (CSS de componente sobrescrevia o atributo)
 
 **Complexidade:** Média — integração simples, mas UX de erros + smoke test merecem cuidado.
 **Modelo recomendado:** **Sonnet 4.6** para implementação + teste.
@@ -304,7 +305,7 @@ Cada etapa contém:
 | 3 | Layout global + CI/QA | Média-Alta | **Sonnet 4.6** (CI com **Opus** se travar) | Sim | ✅ Concluída |
 | 4 | Página Home | Média | **Sonnet 4.6** (+ Opus revisão) | Não | ✅ Concluída |
 | 5 | Portfólio + Content Collections | Alta | **Sonnet 4.6** (Galeria com **Opus 4.7**) | Não | ✅ Concluída |
-| 6 | Contato + form + smoke test | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
+| 6 | Contato + form + smoke test | Média | **Sonnet 4.6** | Não | ✅ Concluída |
 | 7 | SEO + Sitemap | Média | **Sonnet 4.6** | Não | ⬜ Pendente |
 | 8 | Performance | Alta | **Opus 4.7** | Sim | ⬜ Pendente |
 | 9 | A11y + QA cross-browser | Alta | **Opus 4.7** | Sim | ⬜ Pendente |
