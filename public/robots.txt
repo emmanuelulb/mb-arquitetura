@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /dev-system
+
+Sitemap: https://mbarquitetura.com.br/sitemap-index.xml

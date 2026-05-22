@@ -1,0 +1,46 @@
+---
+interface Props {
+  variant?: 'full' | 'mark';
+  class?: string;
+}
+
+const { variant = 'full', class: className } = Astro.props;
+---
+
+{variant === 'full' ? (
+  <span class:list={['logo', 'logo--full', className]} aria-label="MB Arquitetura">
+    <span class="logo__mark">MB</span>
+    <span class="logo__name">Arquitetura</span>
+  </span>
+) : (
+  <span class:list={['logo', 'logo--mark', className]} aria-label="MB Arquitetura">
+    <span class="logo__mark">MB</span>
+  </span>
+)}
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    text-decoration: none;
+    line-height: 1;
+  }
+
+  .logo__mark {
+    font-family: var(--font-display);
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    color: var(--color-primary);
+    letter-spacing: -0.02em;
+  }
+
+  .logo__name {
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: var(--color-text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+</style>

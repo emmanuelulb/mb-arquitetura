@@ -1,0 +1,284 @@
+---
+// Página de desenvolvimento — NÃO indexada (robots.txt: Disallow: /dev-system)
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
+import Container from '../components/ui/Container.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import Logo from '../components/ui/Logo.astro';
+---
+
+<BaseLayout title="Design System — MB Arquitetura [DEV]">
+  <Container as="main" id="main-content">
+    <header class="ds-header">
+      <h1>Design System</h1>
+      <p>Componentes primitivos do site MB Arquitetura. Página de desenvolvimento — não indexada.</p>
+    </header>
+
+    <!-- Logo -->
+    <section class="ds-section">
+      <h2 class="ds-section__title">Logo</h2>
+      <div class="ds-row ds-row--gap">
+        <div class="ds-card ds-card--light">
+          <Logo variant="full" />
+        </div>
+        <div class="ds-card ds-card--dark">
+          <Logo variant="full" />
+        </div>
+        <div class="ds-card ds-card--light">
+          <Logo variant="mark" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Cores -->
+    <section class="ds-section">
+      <h2 class="ds-section__title">Cores</h2>
+      <div class="ds-row ds-row--wrap">
+        <div class="ds-swatch" style="background: var(--color-primary)">
+          <span>#1B3A5C</span>
+          <span>primary</span>
+        </div>
+        <div class="ds-swatch" style="background: var(--color-primary-hover)">
+          <span>#2D6EAA</span>
+          <span>primary-hover</span>
+        </div>
+        <div class="ds-swatch ds-swatch--bordered" style="background: var(--color-surface)">
+          <span style="color: var(--color-text)">#FFFFFF</span>
+          <span style="color: var(--color-text-muted)">surface</span>
+        </div>
+        <div class="ds-swatch ds-swatch--bordered" style="background: var(--color-surface-alt)">
+          <span style="color: var(--color-text)">#F3F4F6</span>
+          <span style="color: var(--color-text-muted)">surface-alt</span>
+        </div>
+        <div class="ds-swatch" style="background: var(--color-text)">
+          <span>#1F2937</span>
+          <span>text</span>
+        </div>
+        <div class="ds-swatch" style="background: var(--color-text-muted)">
+          <span>#6B7280</span>
+          <span>text-muted</span>
+        </div>
+        <div class="ds-swatch ds-swatch--bordered" style="background: var(--color-border)">
+          <span style="color: var(--color-text)">#E5E7EB</span>
+          <span style="color: var(--color-text-muted)">border</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tipografia -->
+    <section class="ds-section">
+      <h2 class="ds-section__title">Tipografia</h2>
+      <div class="ds-type-stack">
+        <div class="ds-type-row">
+          <span class="ds-type-label">4xl · 3.052rem</span>
+          <span style="font-family: var(--font-display); font-size: var(--fs-4xl); line-height: 1.1">
+            Playfair Display
+          </span>
+        </div>
+        <div class="ds-type-row">
+          <span class="ds-type-label">3xl · 2.441rem</span>
+          <span style="font-family: var(--font-display); font-size: var(--fs-3xl)">
+            Playfair Display
+          </span>
+        </div>
+        <div class="ds-type-row">
+          <span class="ds-type-label">2xl · 1.953rem</span>
+          <span style="font-family: var(--font-display); font-size: var(--fs-2xl)">
+            Playfair Display
+          </span>
+        </div>
+        <div class="ds-type-row">
+          <span class="ds-type-label">xl · 1.563rem · Inter</span>
+          <span style="font-size: var(--fs-xl)">Inter — texto de destaque</span>
+        </div>
+        <div class="ds-type-row">
+          <span class="ds-type-label">lg · 1.25rem · Inter</span>
+          <span style="font-size: var(--fs-lg)">Inter — subtítulo / lead</span>
+        </div>
+        <div class="ds-type-row">
+          <span class="ds-type-label">base · 1rem · Inter</span>
+          <span style="font-size: var(--fs-base)">Inter — corpo de texto padrão</span>
+        </div>
+        <div class="ds-type-row">
+          <span class="ds-type-label">sm · 0.875rem · Inter</span>
+          <span style="font-size: var(--fs-sm)">Inter — labels, botões</span>
+        </div>
+        <div class="ds-type-row">
+          <span class="ds-type-label">xs · 0.8rem · Inter · uppercase</span>
+          <span style="font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600">
+            Eyebrow Label
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Button -->
+    <section class="ds-section">
+      <h2 class="ds-section__title">Button</h2>
+      <div class="ds-row ds-row--gap">
+        <Button variant="primary">Solicitar Orçamento</Button>
+        <Button variant="secondary">Ver Portfólio</Button>
+        <Button variant="ghost">Saiba mais →</Button>
+        <Button variant="primary" disabled>Desabilitado</Button>
+      </div>
+      <div class="ds-row ds-row--gap" style="margin-top: var(--space-4)">
+        <Button variant="primary" href="#">Link Primary</Button>
+        <Button variant="secondary" href="#">Link Secondary</Button>
+      </div>
+    </section>
+
+    <!-- SectionTitle -->
+    <section class="ds-section">
+      <h2 class="ds-section__title">SectionTitle</h2>
+      <div class="ds-row ds-row--stack">
+        <div class="ds-card ds-card--light">
+          <SectionTitle
+            eyebrow="Portfólio"
+            title="Projetos que transformam espaços"
+            subtitle="Especializados em edificações multifamiliares com agilidade, rigor técnico e estética contemporânea."
+          />
+        </div>
+        <div class="ds-card ds-card--light">
+          <SectionTitle
+            eyebrow="Sobre nós"
+            title="Arquitetura com propósito"
+            align="center"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Espaçamento -->
+    <section class="ds-section">
+      <h2 class="ds-section__title">Espaçamento</h2>
+      <div class="ds-space-stack">
+        {[
+          ['1', '4px', '0.25rem'],
+          ['2', '8px', '0.5rem'],
+          ['3', '12px', '0.75rem'],
+          ['4', '16px', '1rem'],
+          ['6', '24px', '1.5rem'],
+          ['8', '32px', '2rem'],
+          ['12', '48px', '3rem'],
+          ['16', '64px', '4rem'],
+          ['24', '96px', '6rem'],
+        ].map(([name, px, rem]) => (
+          <div class="ds-space-row">
+            <span class="ds-type-label">space-{name} · {px}</span>
+            <div class="ds-space-bar" style={`width: ${px}`}></div>
+            <span class="ds-type-label">{rem}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </Container>
+</BaseLayout>
+
+<style>
+  .ds-header {
+    padding-block: var(--space-12) var(--space-8);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-12);
+  }
+
+  .ds-header h1 {
+    font-size: var(--fs-3xl);
+    margin-bottom: var(--space-3);
+  }
+
+  .ds-header p {
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .ds-section {
+    margin-bottom: var(--space-16);
+  }
+
+  .ds-section__title {
+    font-family: var(--font-body);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .ds-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .ds-row--gap { gap: var(--space-4); }
+  .ds-row--wrap { gap: var(--space-3); flex-wrap: wrap; }
+  .ds-row--stack { flex-direction: column; gap: var(--space-6); }
+
+  .ds-card {
+    padding: var(--space-8);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border);
+    flex: 1;
+    min-width: 280px;
+  }
+
+  .ds-card--light { background: var(--color-surface); }
+  .ds-card--dark  { background: var(--color-primary); }
+
+  .ds-swatch {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    width: 100px;
+    height: 100px;
+    border-radius: var(--radius-md);
+    padding: var(--space-2);
+    color: white;
+    font-size: var(--fs-xs);
+  }
+
+  .ds-swatch--bordered {
+    border: 1px solid var(--color-border);
+  }
+
+  .ds-type-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .ds-type-row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-6);
+  }
+
+  .ds-type-label {
+    font-size: var(--fs-xs);
+    color: var(--color-text-muted);
+    min-width: 200px;
+    flex-shrink: 0;
+  }
+
+  .ds-space-stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .ds-space-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .ds-space-bar {
+    height: 16px;
+    background: var(--color-primary);
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+  }
+</style>
