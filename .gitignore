@@ -48,3 +48,12 @@ Thumbs.db
 
 # Build artifacts
 *.log
+
+# Playwright
+test-results/
+playwright-report/
+
+# Lighthouse / PSI local audit artifacts
+lh-*.json
+psi-*.json
+.lighthouseci/
