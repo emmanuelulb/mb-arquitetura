@@ -7,11 +7,17 @@ test.describe('Navegação básica', () => {
     await expect(page.locator('h1')).toBeVisible();
   });
 
-  test('header tem logo e links de navegação', async ({ page }) => {
+  test('header tem logo e navegação (desktop) ou hamburger (mobile)', async ({ page, isMobile }) => {
     await page.goto('/');
     await expect(page.locator('#site-header')).toBeVisible();
-    await expect(page.locator('a[href="/portfolio"]').first()).toBeVisible();
-    await expect(page.locator('a[href="/contato"]').first()).toBeVisible();
+    if (isMobile) {
+      // Mobile: navegação está no drawer, exposta via hamburger
+      await expect(page.locator('#hamburger-btn')).toBeVisible();
+    } else {
+      // Desktop: links inline no header
+      await expect(page.locator('a[href="/portfolio"]').first()).toBeVisible();
+      await expect(page.locator('a[href="/contato"]').first()).toBeVisible();
+    }
   });
 
   test('footer está presente', async ({ page }) => {
