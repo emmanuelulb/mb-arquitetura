@@ -256,21 +256,28 @@ Cada etapa contém:
 
 ---
 
-## Fase 10 — Deploy de Produção, Analytics e Go-Live
+## Fase 10 — Deploy de Produção e Go-Live
 
-**Objetivo:** Site no ar no domínio definitivo, Plausible coletando, monitoração básica ativa.
+**Objetivo:** Site no ar no domínio definitivo, formulário funcionando em produção, indexação no Google.
+
+> **Decisão registrada:** Plausible Analytics foi adiado — será ativado apenas quando o cliente decidir que analytics é necessário. Não bloqueia o go-live. Ver Fase 11 para detalhes.
 
 **Tarefas:**
+- [ ] Configurar variáveis de ambiente no Vercel *(Settings → Environment Variables)*:
+  - `PUBLIC_WEB3FORMS_KEY` — valor em `.env` local *(bloqueador do formulário em produção)*
+  - `PUBLIC_SITE_URL` — `https://mbarquitetura.com.br` após domínio contratado
+  - `PUBLIC_PLAUSIBLE_DOMAIN` — deixar vazio por ora
+- [ ] Acionar redeploy após salvar as env vars *(Vercel → Deployments → Redeploy)*
+- [ ] Validar formulário em produção: enviar mensagem de teste e confirmar chegada no e-mail
+- [ ] *(Aguarda cliente)* Contratar domínio `mbarquitetura.com.br` em registro.br (~R$ 40/ano)
 - [ ] Apontar DNS do domínio para Vercel (CNAME → `cname.vercel-dns.com`)
-- [ ] Validar HTTPS ativo e certificado emitido
+- [ ] Adicionar domínio no Vercel: *Settings → Domains → Add Domain*
+- [ ] Validar HTTPS ativo e certificado emitido (automático pelo Vercel/Let's Encrypt)
 - [ ] Configurar redirecionamento `www` ↔ não-www no Vercel
-- [ ] Adicionar snippet Plausible no `BaseLayout` (carregar apenas em produção, não em preview)
-- [ ] Configurar goal "Form Submit Success" no dashboard Plausible
-- [ ] Validar Plausible recebendo pageviews em produção
-- [ ] Validar formulário em produção (envio real → e-mail real → goal disparado)
-- [ ] Validar `sitemap-index.xml` acessível em `dominio.com/sitemap-index.xml`
+- [ ] Atualizar `PUBLIC_SITE_URL` no Vercel para o domínio definitivo + redeploy
+- [ ] Validar `sitemap-index.xml` acessível em `mbarquitetura.com.br/sitemap-index.xml`
 - [ ] Submeter sitemap ao Google Search Console
-- [ ] Smoke test final em todas as páginas
+- [ ] Smoke test final em todas as páginas no domínio definitivo
 - [ ] Checklist de aceite global do SDD §15
 
 **Complexidade:** Baixa-Média — sequência de passos; o difícil é não pular nada.
@@ -282,6 +289,7 @@ Cada etapa contém:
 ## Fase 11 — Pós-Go-Live (v1.1 — opcional)
 
 **Sugestões fora do escopo da v1:**
+- **Plausible Analytics** — analytics privacy-friendly sem banner LGPD. Ativar quando o cliente quiser medir tráfego/conversões. Setup: cadastro em plausible.io ($9/mês), adicionar `PUBLIC_PLAUSIBLE_DOMAIN` nas env vars da Vercel, descomentar snippet no `BaseLayout.astro`
 - Decap CMS para o cliente editar projetos visualmente (Content Collections já está pronta — instalar é trivial)
 - OG image gerada dinamicamente por projeto via `@vercel/og`
 - Página `/sobre` dedicada
