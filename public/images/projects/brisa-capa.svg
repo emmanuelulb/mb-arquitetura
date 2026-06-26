@@ -1,13 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
-  <rect width="800" height="600" fill="#7A3B2E"/>
-  <rect x="0" y="0" width="800" height="600" fill="url(#g)" opacity="0.3"/>
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000" stop-opacity="0.5"/>
-    </linearGradient>
-  </defs>
-  <rect x="60" y="220" width="680" height="2" fill="#FFCCBC" opacity="0.4"/>
-  <text x="400" y="270" font-family="Georgia, serif" font-size="36" font-weight="bold" fill="#FFCCBC" text-anchor="middle" opacity="0.9">Residencial Brisa</text>
-  <text x="400" y="320" font-family="Arial, sans-serif" font-size="16" fill="#FFCCBC" text-anchor="middle" opacity="0.5">Imagem provisória · MB Arquitetura</text>
+  <rect width="800" height="600" fill="#F8F8F6"/>
+  <g stroke="#1B3A5C" stroke-width="1" fill="none">
+    <path d="M40 60 L60 60 L60 40"/>
+    <path d="M740 40 L740 60 L760 60"/>
+    <path d="M760 540 L740 540 L740 560"/>
+    <path d="M60 560 L60 540 L40 540"/>
+  </g>
+  <g stroke="#1B3A5C" stroke-width="0.5" fill="none" stroke-dasharray="3,4">
+    <rect x="120" y="120" width="560" height="340"/>
+    <line x1="120" y1="240" x2="680" y2="240"/>
+    <line x1="120" y1="340" x2="680" y2="340"/>
+    <line x1="300" y1="120" x2="300" y2="460"/>
+    <line x1="500" y1="120" x2="500" y2="460"/>
+  </g>
+  <g stroke="#1B3A5C" stroke-width="1.5" fill="rgba(27,58,92,0.04)">
+    <rect x="200" y="170" width="240" height="180"/>
+    <rect x="460" y="170" width="180" height="180"/>
+  </g>
+  <g stroke="#1B3A5C" stroke-width="0.5" fill="none">
+    <line x1="200" y1="180" x2="440" y2="180"/>
+    <line x1="200" y1="200" x2="440" y2="200"/>
+    <line x1="200" y1="220" x2="440" y2="220"/>
+    <line x1="200" y1="240" x2="440" y2="240"/>
+    <line x1="200" y1="260" x2="440" y2="260"/>
+    <line x1="220" y1="170" x2="220" y2="350"/>
+    <line x1="260" y1="170" x2="260" y2="350"/>
+    <line x1="300" y1="170" x2="300" y2="350"/>
+    <line x1="340" y1="170" x2="340" y2="350"/>
+    <line x1="380" y1="170" x2="380" y2="350"/>
+    <line x1="420" y1="170" x2="420" y2="350"/>
+  </g>
+  <g stroke="#1B3A5C" stroke-width="0.5" fill="none">
+    <circle cx="500" cy="400" r="22"/>
+    <circle cx="500" cy="400" r="18" stroke-dasharray="2,3"/>
+    <text x="500" y="404" font-family="ui-monospace, Menlo, monospace" font-size="9" fill="#1B3A5C" text-anchor="middle">PISCINA</text>
+  </g>
+  <g stroke="#1B3A5C" stroke-width="0.6" fill="none">
+    <circle cx="170" cy="400" r="9"/>
+    <line x1="170" y1="409" x2="170" y2="420"/>
+    <circle cx="195" cy="405" r="7"/>
+    <line x1="195" y1="412" x2="195" y2="420"/>
+    <circle cx="610" cy="405" r="8"/>
+    <line x1="610" y1="413" x2="610" y2="421"/>
+    <circle cx="635" cy="402" r="10"/>
+    <line x1="635" y1="412" x2="635" y2="421"/>
+  </g>
+  <g stroke="#1B3A5C" stroke-width="0.5" fill="none">
+    <line x1="120" y1="480" x2="680" y2="480"/>
+    <line x1="120" y1="490" x2="680" y2="490"/>
+  </g>
+  <g stroke="#1B3A5C" stroke-width="0.7" fill="none">
+    <circle cx="700" cy="105" r="16"/>
+    <line x1="700" y1="89" x2="700" y2="121"/>
+    <polygon points="697,93 703,93 700,87" fill="#1B3A5C"/>
+    <text x="700" y="135" font-family="ui-monospace, Menlo, monospace" font-size="8" fill="#1B3A5C" text-anchor="middle">N</text>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace" fill="#1B3A5C" font-size="9" letter-spacing="0.05em">
+    <text x="78" y="520">MB · ARQUITETURA</text>
+    <text x="78" y="534">RESIDENCIAL BRISA — TAMBAÚ, PB</text>
+    <text x="720" y="520" text-anchor="end">IMPLANTAÇÃO · ESC 1:500</text>
+    <text x="720" y="534" text-anchor="end">2 BLOCOS · 32 UN · 4.800 m²</text>
+  </g>
+  <g font-family="ui-monospace, Menlo, monospace" fill="#1B3A5C" font-size="8" letter-spacing="0.08em">
+    <text x="78" y="80">[ PLANTA DE IMPLANTAÇÃO ]</text>
+    <text x="320" y="200" font-size="7">BLOCO A</text>
+    <text x="550" y="200" font-size="7">BLOCO B</text>
+    <text x="400" y="495" font-size="7" text-anchor="middle">AV. ALMIRANTE TAMANDARÉ →</text>
+  </g>
 </svg>
