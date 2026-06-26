@@ -30,40 +30,42 @@ const pathname = Astro.url.pathname;
       </button>
     </div>
   </Container>
-
-  <!--
-    Drawer (mesmo elemento, desktop + mobile). Usa `inert` em vez de
-    aria-hidden para evitar aria-hidden-focus / aria-allowed-attr.
-  -->
-  <div class="header__drawer" id="mobile-drawer" inert role="dialog" aria-modal="true" aria-label="Menu de navegação">
-    <div class="header__drawer-inner">
-      <p class="header__drawer-overline">Navegação</p>
-
-      <nav aria-label="Navegação principal">
-        <ul class="header__drawer-links" role="list">
-          {nav.map(({ label, href }) => (
-            <li>
-              <a
-                href={href}
-                class:list={['header__drawer-link', { 'header__drawer-link--active': pathname === href }]}
-                aria-current={pathname === href ? 'page' : undefined}
-              >
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <a href="/contato" class="header__drawer-cta">
-        Falar com a MB <span aria-hidden="true">→</span>
-      </a>
-    </div>
-  </div>
 </header>
 
+<!--
+  Drawer FORA do <header> propositalmente.
+  Antes estava aninhado e em WebKit/Safari o transform translateY não
+  era aplicado corretamente (position: fixed dentro de outro position:
+  fixed gera comportamento inconsistente).
+  Como sibling de <header>, comporta-se previsível em todos os engines.
+-->
+<div class="header__drawer" id="mobile-drawer" inert role="dialog" aria-modal="true" aria-label="Menu de navegação">
+  <div class="header__drawer-inner">
+    <p class="header__drawer-overline">Navegação</p>
+
+    <nav aria-label="Navegação principal">
+      <ul class="header__drawer-links" role="list">
+        {nav.map(({ label, href }) => (
+          <li>
+            <a
+              href={href}
+              class:list={['header__drawer-link', { 'header__drawer-link--active': pathname === href }]}
+              aria-current={pathname === href ? 'page' : undefined}
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <a href="/contato" class="header__drawer-cta">
+      Falar com a MB <span aria-hidden="true">→</span>
+    </a>
+  </div>
+</div>
+
 <script>
-  // Drawer (desktop + mobile)
   const btn = document.getElementById('hamburger-btn');
   const drawer = document.getElementById('mobile-drawer');
 
@@ -75,7 +77,6 @@ const pathname = Astro.url.pathname;
     drawer.removeAttribute('inert');
     drawer.classList.add('header__drawer--open');
     document.body.style.overflow = 'hidden';
-    // Move foco para o primeiro link ao abrir
     const firstLink = drawer.querySelector<HTMLElement>('a, button');
     firstLink?.focus();
   }
@@ -88,7 +89,6 @@ const pathname = Astro.url.pathname;
     drawer.setAttribute('inert', '');
     drawer.classList.remove('header__drawer--open');
     document.body.style.overflow = '';
-    // Devolve foco ao botão hamburger ao fechar
     btn.focus();
   }
 
@@ -97,12 +97,10 @@ const pathname = Astro.url.pathname;
     isOpen ? closeDrawer() : openDrawer();
   });
 
-  // Fecha com Esc
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closeDrawer();
   });
 
-  // Fecha ao clicar em link do drawer
   drawer?.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', closeDrawer);
   });
@@ -132,7 +130,7 @@ const pathname = Astro.url.pathname;
     margin-right: auto;
   }
 
-  /* CTA — link discreto Foster-style, sempre visível */
+  /* CTA — link discreto Foster-style */
   .header__cta {
     display: inline-flex;
     align-items: baseline;
@@ -167,7 +165,7 @@ const pathname = Astro.url.pathname;
     outline-offset: 4px;
   }
 
-  /* Hamburger — sempre visível agora */
+  /* Hamburger */
   .header__hamburger {
     display: flex;
     flex-direction: column;
@@ -209,23 +207,42 @@ const pathname = Astro.url.pathname;
     transform: translateY(-7px) rotate(-45deg);
   }
 
-  /* Drawer — full-screen overlay editorial */
+  /* Drawer — agora sibling do <header>, não filho */
   .header__drawer {
     position: fixed;
     top: 72px;
     left: 0;
     right: 0;
     bottom: 0;
+    z-index: 99;
     background: var(--color-surface);
     display: flex;
     flex-direction: column;
-    transform: translateY(-100%);
-    transition: transform var(--duration-base) var(--ease-out);
     overflow-y: auto;
+    /*
+      MULTIPLE FALLBACKS para garantir invisibilidade quando fechado:
+      1. visibility: hidden — invisível e não-interativo independente de transform
+      2. opacity: 0 — fallback visual extra
+      3. pointer-events: none — não captura clique mesmo se visível
+      4. transform: translateY(-100%) — animação de slide (preferida quando funciona)
+    */
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-100%);
+    transition: transform var(--duration-base) var(--ease-out),
+                opacity var(--duration-fast) var(--ease-out),
+                visibility 0s linear var(--duration-base);
   }
 
   .header__drawer--open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
     transform: translateY(0);
+    transition: transform var(--duration-base) var(--ease-out),
+                opacity var(--duration-fast) var(--ease-out),
+                visibility 0s linear 0s;
   }
 
   .header__drawer-inner {
