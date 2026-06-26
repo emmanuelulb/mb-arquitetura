@@ -31,7 +31,10 @@
   --space-8:  2rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --space-20: 5rem;
   --space-24: 6rem;
+  --space-32: 8rem;
+  --space-40: 10rem;
 
   /* Layout */
   --container-max: 1200px;
