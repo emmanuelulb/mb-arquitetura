@@ -9,33 +9,23 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-<ul class="project-grid" role="list">
-  {projects.map((project) => (
-    <li>
-      <ProjectCard project={project} />
+<ol class="project-grid" role="list">
+  {projects.map((project, i) => (
+    <li class="project-grid__item">
+      <ProjectCard project={project} index={i + 1} />
     </li>
   ))}
-</ul>
+</ol>
 
 <style>
   .project-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
     list-style: none;
     padding: 0;
     margin: 0;
+    border-top: 1px solid var(--color-border);
   }
 
-  @media (min-width: 640px) {
-    .project-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .project-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  .project-grid__item {
+    border-bottom: 1px solid var(--color-border);
   }
 </style>

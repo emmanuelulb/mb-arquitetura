@@ -1,72 +1,83 @@
 ---
 import { getCollection } from 'astro:content';
 import Container from '../ui/Container.astro';
-import SectionTitle from '../ui/SectionTitle.astro';
-import Button from '../ui/Button.astro';
 
 const destaques = (await getCollection('projects'))
   .filter((p) => p.data.destaque)
   .sort((a, b) => a.data.ordem - b.data.ordem)
   .slice(0, 3);
 
-const temProjetos = destaques.length > 0;
+const projetos = destaques.length > 0 ? destaques : [];
 ---
 
 <section class="portfolio-preview" id="portfolio" aria-labelledby="portfolio-titulo">
   <Container>
-    <div class="portfolio-preview__header">
-      <SectionTitle
-        eyebrow="Portfólio"
-        title="Projetos que transformam espaços"
-        subtitle="Edificações multifamiliares projetadas com rigor técnico e entregues dentro do prazo."
-        id="portfolio-titulo"
-      />
-      <Button href="/portfolio" variant="secondary" class="portfolio-preview__ver-todos">
-        Ver todos os projetos →
-      </Button>
-    </div>
+    <header class="portfolio-preview__header">
+      <p class="portfolio-preview__overline">Portfólio &nbsp;/&nbsp; Em destaque</p>
+      <h2 class="portfolio-preview__titulo" id="portfolio-titulo">
+        Projetos em <em>desenvolvimento</em><br />
+        e entregues.
+      </h2>
+    </header>
 
-    {temProjetos ? (
-      <div class="portfolio-preview__grid">
-        {destaques.map((projeto) => (
-          <a href={`/portfolio/${projeto.id}`} class="portfolio-preview__card">
-            <div class="portfolio-preview__card-img">
-              <div class="portfolio-preview__card-overlay" aria-hidden="true"></div>
-              <div class="portfolio-preview__card-placeholder" aria-hidden="true"></div>
-            </div>
-            <div class="portfolio-preview__card-info">
-              <h3 class="portfolio-preview__card-nome">{projeto.data.nome}</h3>
-              <p class="portfolio-preview__card-local">{projeto.data.localizacao}</p>
-              <span class="portfolio-preview__card-area">
-                {projeto.data.areaTotalM2.toLocaleString('pt-BR')} m²
-              </span>
-            </div>
-          </a>
-        ))}
-      </div>
-    ) : (
-      <!-- Placeholder enquanto projetos reais não chegam (Fase 0 pendente) -->
-      <div class="portfolio-preview__grid">
-        {[
-          { nome: 'Residencial Aurora', local: 'João Pessoa, PB', area: '4.200 m²', status: 'Concluído' },
-          { nome: 'Edifício Praça Central', local: 'João Pessoa, PB', area: '6.800 m²', status: 'Em andamento' },
-          { nome: 'Residencial Mirante', local: 'Cabedelo, PB', area: '3.500 m²', status: 'Concluído' },
-        ].map((p) => (
-          <div class="portfolio-preview__card portfolio-preview__card--placeholder">
-            <div class="portfolio-preview__card-img">
-              <div class="portfolio-preview__card-placeholder" aria-hidden="true">
-                <span>{p.status}</span>
-              </div>
-            </div>
-            <div class="portfolio-preview__card-info">
-              <h3 class="portfolio-preview__card-nome">{p.nome}</h3>
-              <p class="portfolio-preview__card-local">{p.local}</p>
-              <span class="portfolio-preview__card-area">{p.area}</span>
-            </div>
-          </div>
-        ))}
-      </div>
+    {projetos.length > 0 && (
+      <ol class="portfolio-preview__list" role="list">
+        {projetos.map((projeto, i) => {
+          const numero = String(i + 1).padStart(2, '0');
+          const statusLabel = projeto.data.status === 'concluido' ? 'Concluído' : 'Em andamento';
+          const area = projeto.data.areaTotalM2.toLocaleString('pt-BR');
+          return (
+            <li class="portfolio-preview__item">
+              <a href={`/portfolio/${projeto.id}`} class="portfolio-preview__row">
+                <span class="portfolio-preview__num" aria-hidden="true">{numero}</span>
+
+                <div class="portfolio-preview__info">
+                  <h3 class="portfolio-preview__nome">{projeto.data.nome}</h3>
+                  <p class="portfolio-preview__meta">
+                    <span>{projeto.data.localizacao}</span>
+                    <span aria-hidden="true">·</span>
+                    <span class="portfolio-preview__numerals">{area} m²</span>
+                    {projeto.data.unidades && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span class="portfolio-preview__numerals">{projeto.data.unidades} un</span>
+                      </>
+                    )}
+                    {projeto.data.ano && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span class="portfolio-preview__numerals">{projeto.data.ano}</span>
+                      </>
+                    )}
+                  </p>
+                  <p class="portfolio-preview__status">{statusLabel}</p>
+                </div>
+
+                <div class="portfolio-preview__thumb">
+                  <img
+                    src={projeto.data.capa}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    width="320"
+                    height="240"
+                  />
+                </div>
+
+                <span class="portfolio-preview__arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
     )}
+
+    <p class="portfolio-preview__footer">
+      <a href="/portfolio" class="portfolio-preview__see-all">
+        Ver todos os projetos <span aria-hidden="true">→</span>
+      </a>
+    </p>
   </Container>
 </section>
 
@@ -76,108 +87,204 @@ const temProjetos = destaques.length > 0;
   }
 
   .portfolio-preview__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-    margin-bottom: var(--space-12);
+    margin-bottom: var(--space-16);
+    max-width: 720px;
   }
 
-  @media (min-width: 768px) {
-    .portfolio-preview__header {
-      flex-direction: row;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-  }
-
-  /* Grid */
-  .portfolio-preview__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-6);
-  }
-
-  @media (min-width: 768px) {
-    .portfolio-preview__grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  /* Card */
-  .portfolio-preview__card {
-    display: block;
-    text-decoration: none;
-    border-radius: var(--radius-md);
-    overflow: hidden;
-    border: 1px solid var(--color-border);
-    transition: transform var(--duration-base) var(--ease-out),
-                box-shadow var(--duration-base) var(--ease-out);
-  }
-
-  .portfolio-preview__card:not(.portfolio-preview__card--placeholder):hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.1);
-  }
-
-  .portfolio-preview__card-img {
-    position: relative;
-    aspect-ratio: 4/3;
-    background: var(--color-surface-alt);
-    overflow: hidden;
-  }
-
-  .portfolio-preview__card-placeholder {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, var(--color-primary) 0%, #2a5080 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(255,255,255,0.5);
+  .portfolio-preview__overline {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: var(--fs-xs);
-    letter-spacing: 0.08em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-4);
   }
 
-  .portfolio-preview__card-overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 60%);
-    z-index: 1;
-    opacity: 0;
-    transition: opacity var(--duration-base) var(--ease-out);
+  .portfolio-preview__titulo {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+    margin: 0;
   }
 
-  .portfolio-preview__card:hover .portfolio-preview__card-overlay {
-    opacity: 1;
+  .portfolio-preview__titulo em {
+    font-style: italic;
+    color: var(--color-primary);
   }
 
-  .portfolio-preview__card-info {
-    padding: var(--space-4) var(--space-6);
+  /* List of horizontal items */
+  .portfolio-preview__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .portfolio-preview__item {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .portfolio-preview__row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "num info arrow"
+      "num thumb arrow";
+    gap: var(--space-4) var(--space-6);
+    align-items: center;
+    padding: var(--space-8) 0;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                padding-inline var(--duration-base) var(--ease-out);
+  }
+
+  @media (min-width: 1024px) {
+    .portfolio-preview__row {
+      grid-template-columns: 110px 1fr 280px auto;
+      grid-template-areas: "num info thumb arrow";
+      gap: var(--space-10);
+      padding-block: var(--space-10);
+    }
+  }
+
+  .portfolio-preview__row:hover {
+    background-color: rgba(27, 58, 92, 0.025);
+    padding-inline: var(--space-4);
+  }
+
+  .portfolio-preview__row:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  .portfolio-preview__num {
+    grid-area: num;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-primary);
+    align-self: start;
+  }
+
+  .portfolio-preview__info {
+    grid-area: info;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-2);
+    min-width: 0;
   }
 
-  .portfolio-preview__card-nome {
+  .portfolio-preview__nome {
     font-family: var(--font-display);
-    font-size: var(--fs-lg);
+    font-size: clamp(1.25rem, 2.6vw, 1.953rem);
     font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
     color: var(--color-text);
+    margin: 0;
   }
 
-  .portfolio-preview__card-local {
+  .portfolio-preview__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2);
     font-size: var(--fs-sm);
     color: var(--color-text-muted);
+    margin: 0;
   }
 
-  .portfolio-preview__card-area {
-    display: inline-block;
-    margin-top: var(--space-2);
+  .portfolio-preview__numerals {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .portfolio-preview__status {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: var(--color-primary);
+    font-weight: 500;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .portfolio-preview__thumb {
+    grid-area: thumb;
+    width: 100%;
+    max-width: 320px;
+    background: var(--color-surface-alt);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+
+  .portfolio-preview__thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: transform var(--duration-base) var(--ease-out);
+  }
+
+  .portfolio-preview__row:hover .portfolio-preview__thumb img {
+    transform: scale(1.02);
+  }
+
+  .portfolio-preview__arrow {
+    grid-area: arrow;
+    font-size: var(--fs-xl);
+    color: var(--color-text-muted);
+    align-self: center;
+    transition: transform var(--duration-base) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  .portfolio-preview__row:hover .portfolio-preview__arrow {
+    color: var(--color-primary);
+    transform: translateX(4px);
+  }
+
+  /* Footer link "Ver todos" */
+  .portfolio-preview__footer {
+    margin-top: var(--space-12);
+    margin-bottom: 0;
+  }
+
+  .portfolio-preview__see-all {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-text);
+    transition: color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                gap var(--duration-base) var(--ease-out);
+  }
+
+  .portfolio-preview__see-all:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    gap: var(--space-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portfolio-preview__row,
+    .portfolio-preview__thumb img,
+    .portfolio-preview__arrow,
+    .portfolio-preview__see-all { transition: none; }
+    .portfolio-preview__row:hover .portfolio-preview__thumb img { transform: none; }
+    .portfolio-preview__row:hover .portfolio-preview__arrow { transform: none; }
   }
 </style>
