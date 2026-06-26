@@ -4,27 +4,37 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Container from '../../components/ui/Container.astro';
 import Button from '../../components/ui/Button.astro';
 import ProjectGallery from '../../components/portfolio/ProjectGallery.astro';
-import ProjectFichaTecnica from '../../components/portfolio/ProjectFichaTecnica.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
-  return projects.map((project) => ({
+  const sorted = projects.slice().sort((a, b) => a.data.ordem - b.data.ordem);
+  return sorted.map((project, i) => ({
     params: { slug: project.id },
-    props: { project },
+    props: { project, indice: i + 1 },
   }));
 }
 
-const { project } = Astro.props;
+const { project, indice } = Astro.props;
 const { nome, localizacao, areaTotalM2, tipo, status, capa, capaAlt, galeria, unidades, ano } = project.data;
 
 const { Content } = await render(project);
 
 const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
+const numero = String(indice).padStart(2, '0');
+const areaFormatted = areaTotalM2.toLocaleString('pt-BR');
+
+const metrics = [
+  { label: 'Tipo', value: tipo },
+  { label: 'Área total', value: `${areaFormatted} m²`, numerals: true },
+  ...(unidades ? [{ label: 'Unidades', value: String(unidades), numerals: true }] : []),
+  ...(ano ? [{ label: 'Ano', value: String(ano), numerals: true }] : []),
+  { label: 'Status', value: statusLabel },
+];
 ---
 
 <BaseLayout
   title={`${nome} — MB Arquitetura`}
-  description={`${nome} em ${localizacao}. Edificação multifamiliar residencial com ${areaTotalM2.toLocaleString('pt-BR')} m². ${statusLabel}.`}
+  description={`${nome} em ${localizacao}. Edificação multifamiliar residencial com ${areaFormatted} m². ${statusLabel}.`}
   ogImage={capa}
 >
   <main id="main-content">
@@ -33,75 +43,75 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
       <Container>
         <ol class="breadcrumb__list" role="list">
           <li><a href="/" class="breadcrumb__link">Início</a></li>
-          <li aria-hidden="true" class="breadcrumb__sep">›</li>
+          <li aria-hidden="true" class="breadcrumb__sep">/</li>
           <li><a href="/portfolio" class="breadcrumb__link">Portfólio</a></li>
-          <li aria-hidden="true" class="breadcrumb__sep">›</li>
+          <li aria-hidden="true" class="breadcrumb__sep">/</li>
           <li aria-current="page" class="breadcrumb__current">{nome}</li>
         </ol>
       </Container>
     </nav>
 
-    <!-- Hero do projeto -->
-    <div class="projeto-hero">
+    <!-- Project opener: metrics-first -->
+    <section class="projeto-opener" aria-labelledby="projeto-titulo">
       <Container>
-        <div class="projeto-hero__inner">
-          <div class="projeto-hero__meta">
-            <span class={`projeto-hero__status projeto-hero__status--${status}`}>
-              {statusLabel}
-            </span>
-            <span class="projeto-hero__local">{localizacao}</span>
-          </div>
-          <h1 class="projeto-hero__titulo">{nome}</h1>
-        </div>
+        <header class="projeto-opener__header">
+          <p class="projeto-opener__overline">
+            <span class="projeto-opener__num" aria-label={`Projeto ${numero}`}>{numero}</span>
+            <span aria-hidden="true">&nbsp;/&nbsp;</span>
+            <span>{localizacao}</span>
+            {ano && (
+              <>
+                <span aria-hidden="true">&nbsp;/&nbsp;</span>
+                <span class="projeto-opener__numerals">{ano}</span>
+              </>
+            )}
+          </p>
+          <h1 class="projeto-opener__titulo" id="projeto-titulo">{nome}</h1>
+        </header>
+
+        <dl class="projeto-opener__ficha">
+          {metrics.map(({ label, value, numerals }) => (
+            <div class="projeto-opener__ficha-item">
+              <dt class="projeto-opener__ficha-label">{label}</dt>
+              <dd class:list={['projeto-opener__ficha-value', { 'projeto-opener__ficha-value--num': numerals }]}>
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </Container>
 
-      <div class="projeto-hero__capa">
+      <figure class="projeto-opener__capa">
         <img
           src={capa}
           alt={capaAlt}
-          class="projeto-hero__img"
+          class="projeto-opener__capa-img"
           width="1400"
-          height="700"
+          height="800"
           loading="eager"
           fetchpriority="high"
           decoding="async"
         />
-      </div>
-    </div>
+      </figure>
+    </section>
 
-    <!-- Conteúdo principal -->
+    <!-- Body: galeria + texto, single column -->
     <section class="projeto-body">
       <Container>
-        <div class="projeto-body__layout">
-          <!-- Coluna principal -->
-          <div class="projeto-body__main">
-            {galeria.length > 0 && (
-              <div class="projeto-section">
-                <h2 class="projeto-section__titulo">Galeria</h2>
-                <ProjectGallery galeria={galeria} nome={nome} />
-              </div>
-            )}
-
-            <div class="projeto-section">
-              <h2 class="projeto-section__titulo">Sobre o projeto</h2>
-              <div class="projeto-texto">
-                <Content />
-              </div>
+        <div class="projeto-body__inner">
+          <div class="projeto-section">
+            <h2 class="projeto-section__titulo">Sobre o projeto</h2>
+            <div class="projeto-texto">
+              <Content />
             </div>
           </div>
 
-          <!-- Sidebar -->
-          <aside class="projeto-body__sidebar">
-            <ProjectFichaTecnica
-              nome={nome}
-              localizacao={localizacao}
-              areaTotalM2={areaTotalM2}
-              tipo={tipo}
-              status={status}
-              unidades={unidades}
-              ano={ano}
-            />
-          </aside>
+          {galeria.length > 0 && (
+            <div class="projeto-section">
+              <h2 class="projeto-section__titulo">Galeria</h2>
+              <ProjectGallery galeria={galeria} nome={nome} />
+            </div>
+          )}
         </div>
       </Container>
     </section>
@@ -111,13 +121,13 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
       <Container>
         <div class="projeto-cta__inner">
           <div class="projeto-cta__texto">
-            <p class="projeto-cta__eyebrow">Gostou do que viu?</p>
+            <p class="projeto-cta__eyebrow">Próximo passo</p>
             <h2 class="projeto-cta__titulo" id="projeto-cta-titulo">
               Vamos conversar sobre o seu projeto.
             </h2>
           </div>
           <div class="projeto-cta__actions">
-            <Button href="/contato" variant="primary">Solicitar Orçamento</Button>
+            <Button href="/contato" variant="primary">Falar com a MB</Button>
             <Button href="/portfolio" variant="ghost">← Ver todos os projetos</Button>
           </div>
         </div>
@@ -141,7 +151,10 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
     padding: 0;
     margin: 0;
     flex-wrap: wrap;
-    font-size: var(--fs-sm);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
 
   .breadcrumb__link {
@@ -163,71 +176,134 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
     max-width: 30ch;
   }
 
-  /* Hero */
-  .projeto-hero {
-    padding-top: var(--space-10);
+  /* Opener — metrics-first */
+  .projeto-opener {
+    padding-block: var(--space-16) 0;
   }
 
-  .projeto-hero__inner {
+  @media (min-width: 1024px) {
+    .projeto-opener {
+      padding-block: var(--space-24) 0;
+    }
+  }
+
+  .projeto-opener__header {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
-    padding-bottom: var(--space-8);
-  }
-
-  .projeto-hero__meta {
-    display: flex;
-    align-items: center;
     gap: var(--space-4);
+    margin-bottom: var(--space-12);
+    max-width: 880px;
+  }
+
+  @media (min-width: 1024px) {
+    .projeto-opener__header {
+      margin-bottom: var(--space-16);
+    }
+  }
+
+  .projeto-opener__overline {
+    display: flex;
     flex-wrap: wrap;
-  }
-
-  .projeto-hero__status {
+    align-items: baseline;
+    gap: var(--space-2);
+    font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: 0.1em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    padding: var(--space-1) var(--space-3);
-    border-radius: 999px;
-  }
-
-  .projeto-hero__status--concluido {
-    background: color-mix(in srgb, var(--color-text) 10%, transparent);
     color: var(--color-text-muted);
+    margin: 0;
   }
 
-  .projeto-hero__status--em-andamento {
-    background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  .projeto-opener__num {
     color: var(--color-primary);
+    font-weight: 600;
   }
 
-  .projeto-hero__local {
-    font-size: var(--fs-sm);
-    color: var(--color-text-muted);
+  .projeto-opener__numerals {
+    font-variant-numeric: tabular-nums;
   }
 
-  .projeto-hero__titulo {
+  .projeto-opener__titulo {
     font-family: var(--font-display);
-    font-size: clamp(var(--fs-3xl), 5vw, var(--fs-4xl));
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
     font-weight: 700;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
     color: var(--color-text);
-    line-height: 1.1;
+    margin: 0;
   }
 
-  .projeto-hero__capa {
-    width: 100%;
-    aspect-ratio: 16 / 7;
+  .projeto-opener__ficha {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6) var(--space-8);
+    padding-block: var(--space-8);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-12);
+  }
+
+  @media (min-width: 768px) {
+    .projeto-opener__ficha {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .projeto-opener__ficha {
+      padding-block: var(--space-10);
+      margin-bottom: var(--space-16);
+    }
+  }
+
+  .projeto-opener__ficha-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .projeto-opener__ficha-label {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .projeto-opener__ficha-value {
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 2vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .projeto-opener__ficha-value--num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Capa */
+  .projeto-opener__capa {
+    margin: 0;
+    aspect-ratio: 7 / 4;
     overflow: hidden;
     background: var(--color-surface-alt);
+    border-block: 1px solid var(--color-border);
   }
 
-  .projeto-hero__img {
+  .projeto-opener__capa-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    display: block;
   }
 
-  /* Body */
+  /* Body — single column */
   .projeto-body {
     padding-block: var(--space-16);
   }
@@ -238,50 +314,37 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
     }
   }
 
-  .projeto-body__layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-12);
-    align-items: start;
+  .projeto-body__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    max-width: 780px;
   }
 
   @media (min-width: 1024px) {
-    .projeto-body__layout {
-      grid-template-columns: 1fr 320px;
+    .projeto-body__inner {
+      gap: var(--space-24);
     }
-  }
-
-  .projeto-body__main {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
   }
 
   .projeto-section__titulo {
     font-family: var(--font-display);
-    font-size: var(--fs-2xl);
+    font-size: clamp(1.5rem, 3vw, 2rem);
     font-weight: 700;
+    letter-spacing: -0.01em;
     color: var(--color-text);
     margin-bottom: var(--space-6);
   }
 
   .projeto-texto {
-    font-size: var(--fs-base);
-    color: var(--color-text-muted);
-    line-height: 1.8;
-    max-width: 70ch;
+    font-size: var(--fs-lg);
+    color: var(--color-text);
+    line-height: 1.7;
+    max-width: 65ch;
   }
 
   .projeto-texto :global(p + p) {
-    margin-top: var(--space-4);
-  }
-
-  /* Sidebar sticky no desktop */
-  @media (min-width: 1024px) {
-    .projeto-body__sidebar {
-      position: sticky;
-      top: calc(80px + var(--space-6));
-    }
+    margin-top: var(--space-5);
   }
 
   /* CTA final */
@@ -311,13 +374,13 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
   }
 
   .projeto-cta__eyebrow {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
     font-size: var(--fs-xs);
-    font-weight: 600;
-    letter-spacing: 0.12em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
-    /* 0.80 sobre #1B3A5C ≈ contraste 7:1 — passa WCAG AA */
-    color: rgba(255, 255, 255, 0.80);
-    margin-bottom: var(--space-2);
+    color: rgba(255, 255, 255, 0.65);
+    margin-bottom: var(--space-3);
   }
 
   .projeto-cta__titulo {
@@ -326,6 +389,7 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
     font-weight: 700;
     color: var(--color-surface);
     line-height: 1.2;
+    margin: 0;
   }
 
   .projeto-cta__actions {
