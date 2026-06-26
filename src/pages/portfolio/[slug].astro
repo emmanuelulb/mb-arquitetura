@@ -232,6 +232,12 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
     padding-block: var(--space-16);
   }
 
+  @media (min-width: 1024px) {
+    .projeto-body {
+      padding-block: var(--space-32);
+    }
+  }
+
   .projeto-body__layout {
     display: grid;
     grid-template-columns: 1fr;
@@ -282,6 +288,12 @@ const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
   .projeto-cta {
     background: var(--color-primary);
     padding-block: var(--space-16);
+  }
+
+  @media (min-width: 1024px) {
+    .projeto-cta {
+      padding-block: var(--space-32);
+    }
   }
 
   .projeto-cta__inner {

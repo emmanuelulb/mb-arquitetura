@@ -86,9 +86,21 @@ const projetos = destaques.length > 0 ? destaques : [];
     padding-block: var(--space-24);
   }
 
+  @media (min-width: 1024px) {
+    .portfolio-preview {
+      padding-block: var(--space-32);
+    }
+  }
+
   .portfolio-preview__header {
     margin-bottom: var(--space-16);
     max-width: 720px;
+  }
+
+  @media (min-width: 1024px) {
+    .portfolio-preview__header {
+      margin-bottom: var(--space-24);
+    }
   }
 
   .portfolio-preview__overline {
@@ -253,6 +265,12 @@ const projetos = destaques.length > 0 ? destaques : [];
   .portfolio-preview__footer {
     margin-top: var(--space-12);
     margin-bottom: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .portfolio-preview__footer {
+      margin-top: var(--space-16);
+    }
   }
 
   .portfolio-preview__see-all {
