@@ -46,8 +46,7 @@ test.describe('Keyboard navigation', () => {
     await expect(page.locator('#form-success')).toBeVisible();
   });
 
-  test('mobile drawer: abre com Enter no hamburger, fecha com Esc, foco volta', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'Drawer só aparece em viewport mobile');
+  test('drawer (desktop + mobile): abre com Enter no hamburger, fecha com Esc, foco volta', async ({ page }) => {
     await page.goto('/');
     const hamburger = page.locator('#hamburger-btn');
     await hamburger.focus();
