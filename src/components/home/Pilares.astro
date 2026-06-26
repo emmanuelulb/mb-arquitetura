@@ -1,34 +1,31 @@
 ---
 import { pillars } from '../../data/pillars';
 import Container from '../ui/Container.astro';
-import SectionTitle from '../ui/SectionTitle.astro';
-
-const icons: Record<string, string> = {
-  clock: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-  shield: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-  layers: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
-  users: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-};
 ---
 
 <section class="pilares" aria-labelledby="pilares-titulo">
   <Container>
-    <SectionTitle
-      eyebrow="Por que a MB?"
-      title="O que nos move em cada projeto"
-      align="center"
-      id="pilares-titulo"
-    />
+    <header class="pilares__header">
+      <p class="pilares__overline">Princípios &nbsp;/&nbsp; Por que nos contratam</p>
+      <h2 class="pilares__titulo" id="pilares-titulo">
+        Quatro coisas em que <em>não negociamos.</em>
+      </h2>
+    </header>
 
-    <ul class="pilares__grid" role="list">
-      {pillars.map((pilar) => (
-        <li class="pilar">
-          <div class="pilar__icon" set:html={icons[pilar.icon]} />
-          <h3 class="pilar__titulo">{pilar.titulo}</h3>
-          <p class="pilar__descricao">{pilar.descricao}</p>
-        </li>
-      ))}
-    </ul>
+    <ol class="pilares__list" role="list">
+      {pillars.map((pilar, i) => {
+        const numero = String(i + 1).padStart(2, '0');
+        return (
+          <li class="pilar">
+            <span class="pilar__num" aria-hidden="true">{numero}</span>
+            <div class="pilar__content">
+              <h3 class="pilar__titulo">{pilar.titulo}</h3>
+              <p class="pilar__descricao">{pilar.descricao}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   </Container>
 </section>
 
@@ -44,60 +41,105 @@ const icons: Record<string, string> = {
     }
   }
 
-  .pilares :global(.section-title) {
+  /* Header */
+  .pilares__header {
     margin-bottom: var(--space-16);
-  }
-
-  .pilares__grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-8);
-  }
-
-  @media (min-width: 768px) {
-    .pilares__grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+    max-width: 880px;
   }
 
   @media (min-width: 1024px) {
-    .pilares__grid {
-      grid-template-columns: repeat(4, 1fr);
+    .pilares__header {
+      margin-bottom: var(--space-24);
     }
   }
 
-  .pilar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-8);
-    background: var(--color-surface);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--color-border);
+  .pilares__overline {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-4);
   }
 
-  .pilar__icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 48px;
-    height: 48px;
-    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
-    border-radius: var(--radius-md);
+  .pilares__titulo {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .pilares__titulo em {
+    font-style: italic;
     color: var(--color-primary);
-    flex-shrink: 0;
+  }
+
+  /* Numbered list */
+  .pilares__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .pilar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-4) var(--space-6);
+    padding-block: var(--space-8);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 1024px) {
+    .pilar {
+      grid-template-columns: 110px 1fr;
+      gap: var(--space-10);
+      padding-block: var(--space-10);
+    }
+  }
+
+  .pilar__num {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    line-height: 1;
+    color: var(--color-primary);
+    align-self: start;
+  }
+
+  .pilar__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 65ch;
+    min-width: 0;
   }
 
   .pilar__titulo {
     font-family: var(--font-display);
-    font-size: var(--fs-lg);
+    font-size: clamp(1.25rem, 2.6vw, 1.953rem);
     font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
     color: var(--color-text);
+    margin: 0;
   }
 
   .pilar__descricao {
-    font-size: var(--fs-sm);
-    color: var(--color-text-muted);
-    line-height: 1.7;
+    font-size: var(--fs-base);
+    color: var(--color-text);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .pilar__descricao {
+      font-size: var(--fs-lg);
+    }
   }
 </style>

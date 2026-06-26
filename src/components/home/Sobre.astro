@@ -1,26 +1,18 @@
 ---
 import Container from '../ui/Container.astro';
-import SectionTitle from '../ui/SectionTitle.astro';
-import Button from '../ui/Button.astro';
 ---
 
-<!-- CONTEÚDO PROVISÓRIO — substituir texto e imagem pelos reais do cliente -->
+<!-- CONTEÚDO PROVISÓRIO — substituir texto pelos reais do cliente -->
 <section class="sobre" id="sobre" aria-labelledby="sobre-titulo">
   <Container>
+    <p class="sobre__overline">O escritório &nbsp;/&nbsp; Há mais de uma década</p>
+
     <div class="sobre__grid">
-      <div class="sobre__visual" aria-hidden="true">
-        <div class="sobre__img-placeholder">
-          <span>Foto da equipe<br />ou escritório</span>
-        </div>
-      </div>
+      <h2 class="sobre__titulo" id="sobre-titulo">
+        Projetos de edificação multifamiliar, do <em>estudo de viabilidade</em> à entrega.
+      </h2>
 
-      <div class="sobre__texto">
-        <SectionTitle
-          eyebrow="Sobre a MB"
-          title="Arquitetura com comprometimento real"
-          id="sobre-titulo"
-        />
-
+      <div class="sobre__body">
         <div class="sobre__corpo">
           <p>
             Somos um escritório de arquitetura com mais de uma década de experiência
@@ -35,9 +27,9 @@ import Button from '../ui/Button.astro';
           </p>
         </div>
 
-        <Button href="/contato" variant="secondary">
-          Fale com a equipe
-        </Button>
+        <a href="/contato" class="sobre__cta">
+          Falar com a equipe <span aria-hidden="true">→</span>
+        </a>
       </div>
     </div>
   </Container>
@@ -46,7 +38,8 @@ import Button from '../ui/Button.astro';
 <style>
   .sobre {
     padding-block: var(--space-24);
-    background-color: var(--color-surface-alt);
+    background-color: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
   }
 
   @media (min-width: 1024px) {
@@ -55,61 +48,108 @@ import Button from '../ui/Button.astro';
     }
   }
 
+  .sobre__overline {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-8);
+  }
+
+  @media (min-width: 1024px) {
+    .sobre__overline {
+      margin-bottom: var(--space-12);
+    }
+  }
+
   .sobre__grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: var(--space-12);
-    align-items: center;
+    gap: var(--space-10);
+    align-items: start;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
     .sobre__grid {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
       gap: var(--space-16);
     }
   }
 
-  /* Imagem */
-  .sobre__visual {
-    order: -1;
+  .sobre__titulo {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5.5vw, 4rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+    margin: 0;
+    max-width: 14ch;
   }
 
-  @media (min-width: 768px) {
-    .sobre__visual {
-      order: 0;
-    }
+  .sobre__titulo em {
+    font-style: italic;
+    color: var(--color-primary);
   }
 
-  /* Placeholder — remover quando imagem real chegar */
-  .sobre__img-placeholder {
-    aspect-ratio: 4/3;
-    background: linear-gradient(135deg, var(--color-primary) 0%, #2a5080 100%);
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(255,255,255,0.4);
-    font-size: var(--fs-sm);
-    text-align: center;
-    line-height: 1.6;
-  }
-
-  /* Texto */
-  .sobre__texto {
+  .sobre__body {
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
   }
 
+  @media (min-width: 1024px) {
+    .sobre__body {
+      padding-top: var(--space-4);
+    }
+  }
+
   .sobre__corpo {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-5);
   }
 
   .sobre__corpo p {
-    font-size: var(--fs-base);
+    font-size: var(--fs-lg);
     color: var(--color-text);
-    line-height: 1.75;
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  .sobre__cta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    align-self: flex-start;
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-text);
+    transition: color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                gap var(--duration-base) var(--ease-out);
+  }
+
+  .sobre__cta:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    gap: var(--space-3);
+  }
+
+  .sobre__cta:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sobre__cta { transition: none; }
   }
 </style>
