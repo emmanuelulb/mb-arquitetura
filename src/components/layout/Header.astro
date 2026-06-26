@@ -1,7 +1,6 @@
 ---
 import { nav } from '../../data/site';
 import Logo from '../ui/Logo.astro';
-import Button from '../ui/Button.astro';
 import Container from '../ui/Container.astro';
 
 const pathname = Astro.url.pathname;
@@ -30,9 +29,9 @@ const pathname = Astro.url.pathname;
         </ul>
       </nav>
 
-      <Button href="/contato" variant="primary" class="header__cta">
-        Solicitar Orçamento
-      </Button>
+      <a href="/contato" class="header__cta">
+        Falar com a MB <span aria-hidden="true">→</span>
+      </a>
 
       <button
         class="header__hamburger"
@@ -64,26 +63,14 @@ const pathname = Astro.url.pathname;
           </li>
         ))}
       </ul>
-      <Button href="/contato" variant="primary" class="header__drawer-cta">
-        Solicitar Orçamento
-      </Button>
+      <a href="/contato" class="header__drawer-cta">
+        Falar com a MB <span aria-hidden="true">→</span>
+      </a>
     </nav>
   </div>
 </header>
 
 <script>
-  // Scroll state
-  const header = document.getElementById('site-header');
-  const SCROLL_THRESHOLD = 80;
-
-  function updateScrollState() {
-    if (!header) return;
-    header.classList.toggle('header--scrolled', window.scrollY > SCROLL_THRESHOLD);
-  }
-
-  window.addEventListener('scroll', updateScrollState, { passive: true });
-  updateScrollState();
-
   // Mobile drawer
   const btn = document.getElementById('hamburger-btn');
   const drawer = document.getElementById('mobile-drawer');
@@ -136,13 +123,8 @@ const pathname = Astro.url.pathname;
     left: 0;
     right: 0;
     z-index: 100;
-    transition: background-color var(--duration-base) var(--ease-out),
-                box-shadow var(--duration-base) var(--ease-out);
-  }
-
-  .header--scrolled {
     background-color: var(--color-surface);
-    box-shadow: 0 1px 0 var(--color-border);
+    border-bottom: 1px solid var(--color-border);
   }
 
   .header__inner {
@@ -160,15 +142,18 @@ const pathname = Astro.url.pathname;
   /* Desktop nav */
   .header__nav {
     flex: 1;
+    display: flex;
+    justify-content: center;
   }
 
   .header__links {
     display: flex;
     align-items: center;
-    gap: var(--space-6);
+    gap: var(--space-8);
   }
 
   .header__link {
+    font-family: var(--font-body);
     font-size: var(--fs-sm);
     font-weight: 500;
     color: var(--color-text);
@@ -184,7 +169,7 @@ const pathname = Astro.url.pathname;
     bottom: -2px;
     left: 0;
     right: 0;
-    height: 2px;
+    height: 1px;
     background: var(--color-primary);
     transform: scaleX(0);
     transition: transform var(--duration-fast) var(--ease-out);
@@ -198,6 +183,37 @@ const pathname = Astro.url.pathname;
   .header__link--active::after,
   .header__link:hover::after {
     transform: scaleX(1);
+  }
+
+  /* CTA — link discreto Foster-style, não botão pesado */
+  .header__cta {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--color-text);
+    transition: color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                gap var(--duration-base) var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .header__cta:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+    gap: var(--space-3);
+  }
+
+  .header__cta:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
   }
 
   /* Hamburger */
@@ -282,8 +298,20 @@ const pathname = Astro.url.pathname;
   }
 
   .header__drawer-cta {
-    width: 100%;
-    justify-content: center;
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-family: var(--font-body);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    text-decoration: none;
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-text);
+    align-self: flex-start;
+    margin-top: var(--space-4);
   }
 
   /* Responsive */
@@ -296,10 +324,6 @@ const pathname = Astro.url.pathname;
     .header__hamburger {
       display: flex;
     }
-
-    .header--scrolled {
-      background-color: var(--color-surface);
-    }
   }
 
   @media (min-width: 768px) {
@@ -307,9 +331,11 @@ const pathname = Astro.url.pathname;
     .header__drawer {
       display: none;
     }
+  }
 
-    .header {
-      background-color: transparent;
-    }
+  @media (prefers-reduced-motion: reduce) {
+    .header__cta,
+    .header__bar,
+    .header__drawer { transition: none; }
   }
 </style>
