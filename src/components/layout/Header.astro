@@ -32,24 +32,30 @@ const pathname = Astro.url.pathname;
   </Container>
 </header>
 
-<!--
-  Drawer fora do <header> (resolve bug WebKit de fixed aninhado).
-  Agora é um dropdown sutil ancorado à esquerda, abaixo do hambúrguer.
--->
+<!-- Dropdown menu — sibling do <header> (resolve bug WebKit de fixed aninhado) -->
 <div class="header__drawer" id="mobile-drawer" inert role="dialog" aria-modal="false" aria-label="Menu de navegação">
   <nav aria-label="Navegação principal">
     <ul class="header__drawer-links" role="list">
-      {nav.map(({ label, href }) => (
-        <li>
-          <a
-            href={href}
-            class:list={['header__drawer-link', { 'header__drawer-link--active': pathname === href }]}
-            aria-current={pathname === href ? 'page' : undefined}
-          >
-            {label}
-          </a>
-        </li>
-      ))}
+      {nav.map(({ label, href }, i) => {
+        const numero = String(i + 1).padStart(2, '0');
+        const isActive = pathname === href;
+        return (
+          <li class="header__drawer-item">
+            <a
+              href={href}
+              class:list={['header__drawer-link', { 'header__drawer-link--active': isActive }]}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              <span class="header__drawer-link__num" aria-hidden="true">{numero}</span>
+              <span class="header__drawer-link__label">{label}</span>
+              <span class="header__drawer-link__indicator" aria-hidden="true">
+                <span class="header__drawer-link__dot"></span>
+                <span class="header__drawer-link__arrow">→</span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
     </ul>
   </nav>
 </div>
@@ -92,12 +98,10 @@ const pathname = Astro.url.pathname;
     if (e.key === 'Escape') closeDrawer();
   });
 
-  // Fecha ao clicar em link do drawer
   drawer?.querySelectorAll('a').forEach((link) => {
     link.addEventListener('click', closeDrawer);
   });
 
-  // Fecha ao clicar fora do drawer (dropdown behavior)
   document.addEventListener('click', (e) => {
     if (!isOpen()) return;
     const target = e.target as Node;
@@ -124,7 +128,6 @@ const pathname = Astro.url.pathname;
     height: 72px;
   }
 
-  /* Hamburger primeiro (esquerda) */
   .header__hamburger {
     display: flex;
     flex-direction: column;
@@ -173,7 +176,7 @@ const pathname = Astro.url.pathname;
     margin-right: auto;
   }
 
-  /* CTA Foster-style */
+  /* CTA */
   .header__cta {
     display: inline-flex;
     align-items: baseline;
@@ -208,39 +211,45 @@ const pathname = Astro.url.pathname;
     outline-offset: 4px;
   }
 
-  /* Drawer — dropdown sutil ancorado à esquerda abaixo do hambúrguer */
+  /*
+    DROPDOWN MENU — refinamento luxo
+    - Sombra em multi-camadas (luz natural, não bloco escuro)
+    - Border-radius mínimo (2px) — luxo é definição, não bolha
+    - Numeração mono editorial nos itens (01, 02, 03)
+    - Dot navy à direita para item ativo (não negrito que polui)
+    - Letter-spacing nos labels — refinamento tipográfico
+    - Hairlines entre items (1px navy 6%) — restraint
+    - Stagger animation — items aparecem em cadeia
+  */
   .header__drawer {
     position: fixed;
     top: calc(72px + var(--space-2));
     left: var(--space-6);
     z-index: 99;
-    width: min(260px, calc(100vw - var(--space-12)));
+    width: 296px;
+    max-width: calc(100vw - var(--space-12));
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    box-shadow: 0 12px 32px -8px rgba(15, 28, 50, 0.12),
-                0 4px 12px -4px rgba(15, 28, 50, 0.06);
-    padding: var(--space-3) 0;
-    /* hidden state — multi-layer fallback */
+    border-radius: 2px;
+    box-shadow:
+      0 1px 2px rgba(15, 28, 50, 0.04),
+      0 6px 14px -4px rgba(15, 28, 50, 0.06),
+      0 24px 40px -16px rgba(15, 28, 50, 0.10);
+    padding: var(--space-2) 0;
     visibility: hidden;
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-4px);
     pointer-events: none;
-    transition: opacity var(--duration-fast) var(--ease-out),
-                transform var(--duration-fast) var(--ease-out),
-                visibility 0s linear var(--duration-fast);
+    transition: opacity 200ms var(--ease-out),
+                transform 200ms var(--ease-out),
+                visibility 0s linear 200ms;
   }
 
   @media (min-width: 768px) {
-    .header__drawer {
-      left: var(--space-8);
-    }
+    .header__drawer { left: var(--space-8); }
   }
 
   @media (min-width: 1200px) {
-    .header__drawer {
-      left: var(--space-12);
-    }
+    .header__drawer { left: var(--space-12); }
   }
 
   .header__drawer--open {
@@ -248,8 +257,8 @@ const pathname = Astro.url.pathname;
     opacity: 1;
     transform: translateY(0);
     pointer-events: auto;
-    transition: opacity var(--duration-fast) var(--ease-out),
-                transform var(--duration-fast) var(--ease-out),
+    transition: opacity 200ms var(--ease-out),
+                transform 240ms var(--ease-out),
                 visibility 0s linear 0s;
   }
 
@@ -259,26 +268,123 @@ const pathname = Astro.url.pathname;
     margin: 0;
   }
 
+  .header__drawer-item {
+    border-bottom: 1px solid rgba(27, 58, 92, 0.06);
+  }
+
+  .header__drawer-item:last-child {
+    border-bottom: none;
+  }
+
+  /* Stagger reveal — items aparecem em cadeia ao abrir */
+  .header__drawer-item {
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity 280ms var(--ease-out),
+                transform 320ms var(--ease-out);
+  }
+
+  .header__drawer--open .header__drawer-item {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .header__drawer--open .header__drawer-item:nth-child(1) { transition-delay: 60ms; }
+  .header__drawer--open .header__drawer-item:nth-child(2) { transition-delay: 100ms; }
+  .header__drawer--open .header__drawer-item:nth-child(3) { transition-delay: 140ms; }
+
   .header__drawer-link {
-    display: block;
+    display: grid;
+    grid-template-columns: 32px 1fr 24px;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-6);
     font-family: var(--font-body);
-    font-size: var(--fs-base);
-    font-weight: 500;
     color: var(--color-text);
     text-decoration: none;
-    padding: var(--space-3) var(--space-5);
-    transition: background-color var(--duration-fast) var(--ease-out),
-                color var(--duration-fast) var(--ease-out);
+    transition: color var(--duration-fast) var(--ease-out);
   }
 
-  .header__drawer-link:hover {
-    background-color: var(--color-surface-alt);
+  .header__drawer-link__num {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--color-text-muted);
+    line-height: 1;
+    text-align: right;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .header__drawer-link__label {
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    line-height: 1;
+  }
+
+  /* Indicador à direita — dot (ativo) ou arrow (hover) ocupam o mesmo slot */
+  .header__drawer-link__indicator {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 24px;
+    height: 16px;
+  }
+
+  .header__drawer-link__dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-primary);
+    opacity: 0;
+    transform: scale(0.6);
+    transition: opacity var(--duration-fast) var(--ease-out),
+                transform var(--duration-fast) var(--ease-out);
+  }
+
+  .header__drawer-link__arrow {
+    position: absolute;
+    right: 0;
+    font-size: 0.875rem;
+    color: var(--color-primary);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity var(--duration-fast) var(--ease-out),
+                transform var(--duration-base) var(--ease-out);
+  }
+
+  /* Hover: label + num viram navy, arrow desliza in */
+  .header__drawer-link:hover .header__drawer-link__num,
+  .header__drawer-link:hover .header__drawer-link__label,
+  .header__drawer-link:focus-visible .header__drawer-link__num,
+  .header__drawer-link:focus-visible .header__drawer-link__label {
     color: var(--color-primary);
   }
 
-  .header__drawer-link--active {
+  .header__drawer-link:hover .header__drawer-link__arrow,
+  .header__drawer-link:focus-visible .header__drawer-link__arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Active: dot visível, sem hover esconde */
+  .header__drawer-link--active .header__drawer-link__num,
+  .header__drawer-link--active .header__drawer-link__label {
     color: var(--color-primary);
-    font-weight: 600;
+  }
+
+  .header__drawer-link--active .header__drawer-link__dot {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* No hover do item ativo, dot some pra arrow aparecer (uma única indicação por vez) */
+  .header__drawer-link--active:hover .header__drawer-link__dot,
+  .header__drawer-link--active:focus-visible .header__drawer-link__dot {
+    opacity: 0;
+    transform: scale(0.6);
   }
 
   .header__drawer-link:focus-visible {
@@ -290,6 +396,16 @@ const pathname = Astro.url.pathname;
     .header__cta,
     .header__bar,
     .header__drawer,
-    .header__drawer-link { transition: none; }
+    .header__drawer-item,
+    .header__drawer-link,
+    .header__drawer-link__num,
+    .header__drawer-link__label,
+    .header__drawer-link__dot,
+    .header__drawer-link__arrow { transition: none; }
+
+    .header__drawer-item {
+      opacity: 1;
+      transform: none;
+    }
   }
 </style>
