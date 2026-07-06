@@ -10,9 +10,9 @@ const { projects } = Astro.props;
 ---
 
 <ol class="project-grid" role="list">
-  {projects.map((project, i) => (
+  {projects.map((project) => (
     <li class="project-grid__item">
-      <ProjectCard project={project} index={i + 1} />
+      <ProjectCard project={project} />
     </li>
   ))}
 </ol>
