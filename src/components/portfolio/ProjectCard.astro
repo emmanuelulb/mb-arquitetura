@@ -3,21 +3,17 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  index: number;
 }
 
-const { project, index } = Astro.props;
+const { project } = Astro.props;
 const { nome, localizacao, areaTotalM2, status, capa, capaAlt, unidades, ano } = project.data;
 const slug = project.id;
 
 const statusLabel = status === 'concluido' ? 'Concluído' : 'Em andamento';
 const areaFormatted = areaTotalM2.toLocaleString('pt-BR');
-const numero = String(index).padStart(2, '0');
 ---
 
 <a href={`/portfolio/${slug}`} class="project-card">
-  <span class="project-card__num" aria-hidden="true">{numero}</span>
-
   <div class="project-card__info">
     <h3 class="project-card__nome">{nome}</h3>
     <p class="project-card__meta">
@@ -57,47 +53,39 @@ const numero = String(index).padStart(2, '0');
 <style>
   .project-card {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: 1fr auto;
     grid-template-areas:
-      "num info arrow"
-      "num thumb arrow";
+      "info arrow"
+      "thumb arrow";
     gap: var(--space-4) var(--space-6);
     align-items: center;
-    padding: var(--space-8) 0;
+    padding: var(--space-8) var(--space-6);
+    margin-inline: calc(var(--space-6) * -1);
+    background: var(--color-surface);
+    border-radius: var(--radius-sm);
     text-decoration: none;
     color: inherit;
-    transition: background-color var(--duration-fast) var(--ease-out),
-                padding-inline var(--duration-base) var(--ease-out);
+    transition: transform var(--duration-base) var(--ease-out),
+                box-shadow var(--duration-base) var(--ease-out);
   }
 
   @media (min-width: 1024px) {
     .project-card {
-      grid-template-columns: 110px 1fr 280px auto;
-      grid-template-areas: "num info thumb arrow";
+      grid-template-columns: 1fr 280px auto;
+      grid-template-areas: "info thumb arrow";
       gap: var(--space-10);
       padding-block: var(--space-10);
     }
   }
 
   .project-card:hover {
-    background-color: rgba(27, 58, 92, 0.025);
-    padding-inline: var(--space-4);
+    transform: translateY(-6px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
   }
 
   .project-card:focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: -2px;
-  }
-
-  .project-card__num {
-    grid-area: num;
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: clamp(2rem, 5vw, 3.5rem);
-    font-weight: 400;
-    line-height: 1;
-    color: var(--color-primary);
-    align-self: start;
   }
 
   .project-card__info {
@@ -110,10 +98,10 @@ const numero = String(index).padStart(2, '0');
 
   .project-card__nome {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.6vw, 1.953rem);
+    font-size: clamp(1.75rem, 3.2vw, 2.441rem);
     font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
     color: var(--color-text);
     margin: 0;
   }
@@ -187,6 +175,7 @@ const numero = String(index).padStart(2, '0');
     .project-card,
     .project-card__thumb img,
     .project-card__arrow { transition: none; }
+    .project-card:hover { transform: none; }
     .project-card:hover .project-card__thumb img { transform: none; }
     .project-card:hover .project-card__arrow { transform: none; }
   }

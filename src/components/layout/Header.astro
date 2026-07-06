@@ -36,8 +36,7 @@ const pathname = Astro.url.pathname;
 <div class="header__drawer" id="mobile-drawer" inert role="dialog" aria-modal="false" aria-label="Menu de navegação">
   <nav aria-label="Navegação principal">
     <ul class="header__drawer-links" role="list">
-      {nav.map(({ label, href }, i) => {
-        const numero = String(i + 1).padStart(2, '0');
+      {nav.map(({ label, href }) => {
         const isActive = pathname === href;
         return (
           <li class="header__drawer-item">
@@ -46,7 +45,6 @@ const pathname = Astro.url.pathname;
               class:list={['header__drawer-link', { 'header__drawer-link--active': isActive }]}
               aria-current={isActive ? 'page' : undefined}
             >
-              <span class="header__drawer-link__num" aria-hidden="true">{numero}</span>
               <span class="header__drawer-link__label">{label}</span>
               <span class="header__drawer-link__indicator" aria-hidden="true">
                 <span class="header__drawer-link__dot"></span>
@@ -215,8 +213,8 @@ const pathname = Astro.url.pathname;
     DROPDOWN MENU — refinamento luxo
     - Sombra em multi-camadas (luz natural, não bloco escuro)
     - Border-radius mínimo (2px) — luxo é definição, não bolha
-    - Numeração mono editorial nos itens (01, 02, 03)
     - Dot navy à direita para item ativo (não negrito que polui)
+    - Arrow desliza in no hover (uma indicação por vez)
     - Letter-spacing nos labels — refinamento tipográfico
     - Hairlines entre items (1px navy 6%) — restraint
     - Stagger animation — items aparecem em cadeia
@@ -295,24 +293,13 @@ const pathname = Astro.url.pathname;
 
   .header__drawer-link {
     display: grid;
-    grid-template-columns: 32px 1fr 24px;
+    grid-template-columns: 1fr 24px;
     align-items: center;
     gap: var(--space-6);
     padding: var(--space-5) var(--space-6);
     font-family: var(--font-body);
     color: var(--color-text);
     text-decoration: none;
-    transition: color var(--duration-fast) var(--ease-out);
-  }
-
-  .header__drawer-link__num {
-    font-family: ui-monospace, Menlo, Consolas, monospace;
-    font-size: 0.72rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    color: var(--color-text-muted);
-    line-height: 1;
-    text-align: right;
     transition: color var(--duration-fast) var(--ease-out);
   }
 
@@ -355,10 +342,8 @@ const pathname = Astro.url.pathname;
                 transform var(--duration-base) var(--ease-out);
   }
 
-  /* Hover: label + num viram navy, arrow desliza in */
-  .header__drawer-link:hover .header__drawer-link__num,
+  /* Hover: label vira navy, arrow desliza in */
   .header__drawer-link:hover .header__drawer-link__label,
-  .header__drawer-link:focus-visible .header__drawer-link__num,
   .header__drawer-link:focus-visible .header__drawer-link__label {
     color: var(--color-primary);
   }
@@ -370,7 +355,6 @@ const pathname = Astro.url.pathname;
   }
 
   /* Active: dot visível, sem hover esconde */
-  .header__drawer-link--active .header__drawer-link__num,
   .header__drawer-link--active .header__drawer-link__label {
     color: var(--color-primary);
   }
@@ -398,7 +382,6 @@ const pathname = Astro.url.pathname;
     .header__drawer,
     .header__drawer-item,
     .header__drawer-link,
-    .header__drawer-link__num,
     .header__drawer-link__label,
     .header__drawer-link__dot,
     .header__drawer-link__arrow { transition: none; }
